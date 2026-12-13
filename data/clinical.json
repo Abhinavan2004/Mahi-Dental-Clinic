@@ -1,0 +1,647 @@
+{
+  "procedures": [
+    {
+      "id": "root-canal",
+      "title": "Root canal treatment",
+      "category": "Restorative",
+      "condition": "Deep decay or a crack can damage the pulp, the soft tissue inside a tooth.",
+      "stages": [
+        "The dentist assesses whether the tooth can be saved.",
+        "The affected pulp is removed and the canals are cleaned.",
+        "The canals are filled and the tooth is sealed. A crown may follow."
+      ],
+      "benefit": "Can preserve the tooth and relieve pain from affected pulp.",
+      "risk": "The infection may persist or return. Some teeth need further treatment or removal.",
+      "recovery": "The tooth can feel tender for several days. Soreness should gradually improve.",
+      "draftAftercare": "Attend the visit to complete the permanent restoration. Call if swelling or pain increases.",
+      "sources": [
+        "https://www.nhs.uk/tests-and-treatments/root-canal-treatment/"
+      ]
+    },
+    {
+      "id": "implant",
+      "title": "Dental implant surgery",
+      "category": "Implants",
+      "condition": "A missing tooth leaves a gap in the bite and no root to support a replacement crown.",
+      "stages": [
+        "The team checks the gums, bone and space for a replacement.",
+        "A surgeon places an implant in the planned position in the jaw.",
+        "After assessing healing, the dentist fits the connector and crown."
+      ],
+      "benefit": "Can replace a tooth with fixed support for chewing.",
+      "risk": "Possible problems include infection, damage to nearby structures or failure of the implant to bond to bone.",
+      "recovery": "Early swelling often eases within days. Integration with the jaw can take months.",
+      "draftAftercare": "Clean the implant as your team demonstrates and attend maintenance visits. Report new looseness.",
+      "sources": [
+        "https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know",
+        "https://my.clevelandclinic.org/health/procedures/10903-dental-implants"
+      ]
+    },
+    {
+      "id": "wisdom-removal",
+      "title": "Wisdom tooth removal",
+      "category": "Oral surgery",
+      "condition": "A partly erupted or impacted wisdom tooth can develop decay, infection or damage to a neighbouring tooth.",
+      "stages": [
+        "The dentist reviews symptoms and the position of the roots.",
+        "The tooth is removed with appropriate anaesthesia.",
+        "The socket is checked and the gum is closed if needed."
+      ],
+      "benefit": "Can address repeated infection or damage from a problem wisdom tooth.",
+      "risk": "Dry socket, infection and temporary or persistent changes in sensation are possible.",
+      "recovery": "Stiffness and bruising may take up to two weeks to settle. Recovery varies with the extraction.",
+      "draftAftercare": "Protect the healing socket and follow the surgeon’s cleaning advice. Worsening pain or bleeding needs a call.",
+      "sources": [
+        "https://www.nhs.uk/tests-and-treatments/wisdom-tooth-removal/"
+      ]
+    },
+    {
+      "id": "extraction",
+      "title": "Tooth extraction",
+      "category": "Oral surgery",
+      "condition": "Severe damage, decay or loss of support may make a tooth unsuitable for repair.",
+      "stages": [
+        "The dentist assesses alternatives and reviews imaging when needed.",
+        "Under anaesthesia the tooth is removed from its socket.",
+        "The team checks bleeding and discusses healing and replacement options."
+      ],
+      "benefit": "Can remove a source of pain or infection.",
+      "risk": "Bleeding, delayed healing, infection or loss of the protective clot can occur.",
+      "recovery": "Discomfort is often greatest early on. Healing of the underlying bone takes longer than gum healing.",
+      "draftAftercare": "Follow the team’s instructions for protecting the clot. Contact them for bleeding that continues or pain that worsens.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/articles/22120-tooth-extraction"
+      ]
+    },
+    {
+      "id": "crown",
+      "title": "Dental crown placement",
+      "category": "Restorative",
+      "condition": "A weakened or extensively restored tooth may need coverage to protect its remaining structure.",
+      "stages": [
+        "The dentist examines the tooth and checks its support.",
+        "The tooth is shaped and measured for a custom cap.",
+        "The fitted crown is secured after checking the edges and bite."
+      ],
+      "benefit": "Restores the tooth’s shape and chewing surface.",
+      "risk": "Sensitivity, decay at the margins, loosening or fracture can occur.",
+      "recovery": "Gum tenderness often settles in days. Temperature sensitivity may last longer.",
+      "draftAftercare": "Brush around the gumline and clean between teeth. Report a loose crown or a bite that feels uneven.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/procedures/10923-dental-crowns"
+      ]
+    },
+    {
+      "id": "zirconia",
+      "title": "Zirconia crowns",
+      "category": "Restorative",
+      "condition": "A damaged tooth may need a strong tooth-coloured covering. The right material depends on the bite and tooth position.",
+      "stages": [
+        "The dentist reviews the bite and whether zirconia suits the tooth.",
+        "A scan or impression guides the shape of the ceramic crown.",
+        "The dentist checks its contacts, polishes it as needed and secures it."
+      ],
+      "benefit": "Provides a strong ceramic chewing surface matched to the tooth.",
+      "risk": "The crown can loosen or chip. An uncomfortable bite may need adjustment.",
+      "recovery": "Brief soreness or sensitivity can follow preparation and fitting.",
+      "draftAftercare": "Keep the crown margins clean and ask the dentist to check persistent sensitivity or bite discomfort.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/procedures/10923-dental-crowns"
+      ]
+    },
+    {
+      "id": "emax",
+      "title": "E-max crowns",
+      "category": "Restorative",
+      "condition": "A visible damaged tooth may need full coverage with a material that lets light pass through it. This example uses lithium disilicate glass-ceramic.",
+      "stages": [
+        "The dentist evaluates tooth colour, remaining structure and biting forces.",
+        "A scan guides the shape and shade of the custom crown.",
+        "The crown is tried in, checked against nearby teeth and secured."
+      ],
+      "benefit": "Can restore tooth shape with a natural-looking appearance.",
+      "risk": "Glass-ceramic can fracture. A colour or bite adjustment may be necessary.",
+      "recovery": "Gum tenderness and temperature sensitivity may occur after the fitting.",
+      "draftAftercare": "Keep the margins clean and arrange a review if a crown chips or biting causes pain.",
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K230487.pdf",
+        "https://my.clevelandclinic.org/health/procedures/10923-dental-crowns"
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "Dental bridge placement",
+      "category": "Restorative",
+      "condition": "A gap from a missing tooth can affect chewing. A conventional bridge uses nearby teeth to support the replacement.",
+      "stages": [
+        "The dentist checks the strength and health of the supporting teeth.",
+        "The support teeth are prepared and measured.",
+        "The bridge is fitted and the dentist checks the bite and cleaning access."
+      ],
+      "benefit": "Fills a gap with a fixed replacement to support chewing.",
+      "risk": "Supporting teeth can develop decay or sensitivity. The bridge can loosen.",
+      "recovery": "A new bridge can feel unfamiliar at first. Persistent discomfort needs a bite check.",
+      "draftAftercare": "Ask the dentist to demonstrate cleaning underneath the replacement tooth.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/articles/10921-dental-bridges"
+      ]
+    },
+    {
+      "id": "bone-graft",
+      "title": "Bone grafting",
+      "category": "Implants",
+      "condition": "Loss of jawbone may leave too little support at a planned implant site.",
+      "stages": [
+        "Imaging helps the surgeon assess the amount and shape of bone.",
+        "Graft material is placed in an area that needs more support.",
+        "Healing is monitored before the next stage of treatment."
+      ],
+      "benefit": "May build bone volume for a future restoration.",
+      "risk": "Infection, exposure or loss of the graft can delay or prevent the next stage.",
+      "recovery": "Gum soreness may settle well before the graft matures. Bone healing often takes several months.",
+      "draftAftercare": "Protect the surgical area as directed and attend the scheduled healing assessment.",
+      "sources": [
+        "https://www.guysandstthomas.nhs.uk/health-information/bone-grafting-dental-implants",
+        "https://my.clevelandclinic.org/health/procedures/21727-dental-bone-graft"
+      ]
+    },
+    {
+      "id": "sinus-lift",
+      "title": "Sinus lift surgery",
+      "category": "Implants",
+      "condition": "The sinus above the upper back teeth may leave too little bone height for a planned implant.",
+      "stages": [
+        "The surgeon reviews a scan of the upper jaw and sinus.",
+        "The sinus lining is gently lifted and graft material supports the new space.",
+        "The site heals and the team checks when an implant can be supported."
+      ],
+      "benefit": "Can create space for bone beneath the sinus.",
+      "risk": "A tear in the sinus lining, sinus symptoms, infection or graft failure can occur.",
+      "recovery": "Bruising and swelling are possible early on. Graft healing can take months.",
+      "draftAftercare": "Follow the surgeon’s sinus precautions and report increasing pain, fever or persistent nasal symptoms.",
+      "sources": [
+        "https://www.cuh.nhs.uk/patient-information/sinus-lift-procedures/"
+      ]
+    },
+    {
+      "id": "gum-flap",
+      "title": "Gum flap surgery",
+      "category": "Gum care",
+      "condition": "Deep gum pockets can shelter deposits around the roots even after initial cleaning.",
+      "stages": [
+        "A periodontist measures the pockets and assesses supporting bone.",
+        "The gum is lifted so the root surfaces can be cleaned directly.",
+        "The gum is repositioned and healing is monitored."
+      ],
+      "benefit": "Can reduce pockets and make ongoing cleaning easier.",
+      "risk": "The gums may recede, exposing sensitive root surfaces. Infection or bleeding is possible.",
+      "recovery": "Gum tenderness is common in the early healing period. The team remeasures pockets after healing.",
+      "draftAftercare": "Follow the cleaning advice for the surgical site and attend ongoing gum maintenance visits.",
+      "sources": [
+        "https://www.perio.org/for-patients/periodontal-treatments-and-procedures/surgical-procedures/",
+        "https://my.clevelandclinic.org/health/treatments/10907-gum-disease-treatment"
+      ]
+    },
+    {
+      "id": "laser-gum",
+      "title": "Laser gum treatment",
+      "category": "Gum care",
+      "condition": "In some gum treatments a periodontist may use a laser alongside mechanical cleaning to treat selected areas.",
+      "stages": [
+        "The dentist measures inflammation and plans treatment.",
+        "The roots are cleaned and a laser is used on selected tissue when appropriate.",
+        "The dentist reviews healing and plans maintenance."
+      ],
+      "benefit": "May help treat affected gum tissue. Results depend on the condition and maintenance.",
+      "risk": "Tenderness and unintended tissue injury are possible. Gum disease can continue or return.",
+      "recovery": "Recovery depends on the tissues treated. A follow-up exam checks the response.",
+      "draftAftercare": "Follow the periodontist’s instructions on cleaning the treated area and return for pocket measurements.",
+      "sources": [
+        "https://www.perio.org/for-patients/periodontal-treatments-and-procedures/non-surgical-treatments/",
+        "https://my.clevelandclinic.org/health/treatments/10907-gum-disease-treatment"
+      ]
+    },
+    {
+      "id": "filling",
+      "title": "Cavity filling",
+      "category": "Restorative",
+      "condition": "Decay can create a hole in a tooth. A filling restores the missing part when enough healthy tooth remains.",
+      "stages": [
+        "The dentist examines the cavity and its depth.",
+        "Affected tooth tissue is removed and the area is prepared.",
+        "The filling is shaped to the tooth and the bite is checked."
+      ],
+      "benefit": "Restores a damaged surface and can keep a cavity from growing when combined with prevention.",
+      "risk": "Sensitivity, a high bite, filling wear or further decay are possible.",
+      "recovery": "Cold or pressure sensitivity can occur briefly. Persistent or worsening pain needs review.",
+      "draftAftercare": "Clean the filled tooth daily and contact the dentist if it feels too high when biting.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/treatments/17002-dental-fillings",
+        "https://www.nhs.uk/conditions/tooth-decay/"
+      ]
+    },
+    {
+      "id": "scaling",
+      "title": "Teeth scaling and polishing",
+      "category": "Gum care",
+      "condition": "Hardened plaque and surface stains can build up where brushing alone cannot remove them.",
+      "stages": [
+        "The dental professional examines the gumline and deposits.",
+        "Scaling removes hard deposits from tooth surfaces.",
+        "Selected areas are polished and daily cleaning is demonstrated."
+      ],
+      "benefit": "Removes tartar and some surface staining and supports gum health.",
+      "risk": "Inflamed gums may bleed during cleaning. Teeth may briefly feel sensitive.",
+      "recovery": "Many people return to their routine the same day. Tender areas should gradually settle.",
+      "draftAftercare": "Continue the brushing and interdental routine demonstrated at your visit.",
+      "sources": [
+        "https://www.nhs.uk/live-well/healthy-teeth-and-gums/dental-treatments/",
+        "https://dchft.nhs.uk/leaflets/your-visit-to-the-dental-hygienist/"
+      ]
+    },
+    {
+      "id": "whitening",
+      "title": "Teeth whitening",
+      "category": "Cosmetic",
+      "condition": "Natural teeth vary in shade. Some discolouration can respond to professionally supervised whitening.",
+      "stages": [
+        "The dentist checks the cause of colour changes and gum health.",
+        "An appropriate whitening system is selected for the natural teeth.",
+        "Shade and sensitivity are reviewed during the course."
+      ],
+      "benefit": "Can lighten natural teeth. Existing fillings, bridges and crowns retain their colour.",
+      "risk": "Temporary tooth sensitivity, gum irritation or uneven colour may occur.",
+      "recovery": "Sensitivity may occur during or shortly after treatment and usually settles after it stops.",
+      "draftAftercare": "Use the prescribed system only as directed. Contact the dentist about painful or lasting sensitivity.",
+      "sources": [
+        "https://www.nhs.uk/tests-and-treatments/teeth-whitening/",
+        "https://www.mouthhealthy.org/all-topics-a-z/teeth-whitening/"
+      ]
+    },
+    {
+      "id": "braces",
+      "title": "Ceramic braces",
+      "category": "Orthodontics",
+      "condition": "Crowded, rotated or spaced teeth may benefit from controlled movement to improve alignment or the bite.",
+      "stages": [
+        "The orthodontist measures the teeth and plans their movements.",
+        "Tooth-coloured brackets and a wire guide gradual movement.",
+        "Brackets are removed and retainers help hold the new positions."
+      ],
+      "benefit": "Can improve alignment and how teeth meet.",
+      "risk": "Plaque around brackets can damage enamel or gums. Teeth can move again after treatment.",
+      "recovery": "Teeth may ache for a few days after fitting or adjustment. Movement usually takes many months.",
+      "draftAftercare": "Clean carefully around the brackets and wear retainers according to the orthodontist’s plan.",
+      "sources": [
+        "https://www.nhs.uk/live-well/healthy-teeth-and-gums/dental-treatments/",
+        "https://www.mouthhealthy.org/all-topics-a-z/orthodontics/",
+        "https://bos.org.uk/patients/retainers/"
+      ]
+    },
+    {
+      "id": "aligners",
+      "title": "Invisible aligners",
+      "category": "Orthodontics",
+      "condition": "Selected tooth positions can be corrected with a sequence of clear removable trays.",
+      "stages": [
+        "Scans and a dental exam establish whether aligners are suitable.",
+        "Each prescribed tray guides a small amount of movement.",
+        "The orthodontist checks progress and supplies retainers after treatment."
+      ],
+      "benefit": "Offers a removable option for some alignment and bite concerns.",
+      "risk": "Movement may fall behind the plan. Additional trays or another treatment may be needed.",
+      "recovery": "Pressure is common with a new tray. Treatment length depends on the planned movement and wear.",
+      "draftAftercare": "Follow the prescribed wear schedule, clean the trays and keep review appointments.",
+      "sources": [
+        "https://bos.org.uk/wp-content/uploads/2024/01/Aligners-version-2024.pdf",
+        "https://bos.org.uk/patients/retainers/"
+      ]
+    },
+    {
+      "id": "rehabilitation",
+      "title": "Full-mouth rehabilitation",
+      "category": "Restorative",
+      "condition": "Widespread wear, damage or missing teeth can affect chewing and the way the jaws meet.",
+      "stages": [
+        "The team assesses teeth, gums, jaw function and the patient’s priorities.",
+        "Disease is treated and temporary restorations may test the plan.",
+        "Definitive restorations are fitted in stages and reviewed together."
+      ],
+      "benefit": "Can rebuild chewing function across several parts of the mouth.",
+      "risk": "Individual stages can have complications. Restorations can wear, fracture or require revision.",
+      "recovery": "The timeline depends on the procedures involved and may span months.",
+      "draftAftercare": "Keep the maintenance schedule for each restoration and raise changes in the bite promptly.",
+      "sources": [
+        "https://www.gotoapro.org/full-mouth-reconstruction/"
+      ]
+    },
+    {
+      "id": "veneers",
+      "title": "Dental veneers",
+      "category": "Cosmetic",
+      "condition": "Small chips, shape differences or colour concerns on front teeth sometimes suit a thin bonded facing.",
+      "stages": [
+        "The dentist assesses enamel, the bite and the desired change.",
+        "The surface is prepared if needed and the veneer is shaped.",
+        "The facing is bonded and its edges and contacts are checked."
+      ],
+      "benefit": "Can change the visible shape or colour of selected teeth.",
+      "risk": "Sensitivity, chipping or debonding can occur. Removing enamel is irreversible.",
+      "recovery": "Some sensitivity can occur after preparation. Many people resume routine activities quickly.",
+      "draftAftercare": "Avoid using teeth as tools and return if the facing chips, feels loose or changes your bite.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/treatments/23522-dental-veneers"
+      ]
+    },
+    {
+      "id": "pediatric",
+      "title": "Pediatric dental treatments",
+      "category": "Preventive",
+      "condition": "Children’s care depends on age, tooth development and decay risk. This example shows a preventive sealant on a permanent molar.",
+      "stages": [
+        "The dentist checks the chewing grooves for decay.",
+        "A protective sealant is applied to suitable grooves.",
+        "The sealant is checked at future visits and repaired if needed."
+      ],
+      "benefit": "Sealing deep grooves can make them less vulnerable to decay.",
+      "risk": "A sealant can wear or come loose. It protects only the coated surface.",
+      "recovery": "Preventive sealing usually requires no recovery time. A filling or other treatment has different aftercare.",
+      "draftAftercare": "A parent or caregiver can help with brushing. Keep review visits so the dentist can check the seal.",
+      "sources": [
+        "https://www.mouthhealthy.org/all-topics-a-z/sealants/",
+        "https://www.mouthhealthy.org/life-stages/babies-and-kids/dental-health-concerns-infants-and-babies"
+      ]
+    },
+    {
+      "id": "apicoectomy",
+      "title": "Apicoectomy",
+      "category": "Endodontics",
+      "condition": "Inflammation can persist near the root tip after a root canal. Root-end surgery may help save a suitable tooth.",
+      "stages": [
+        "The endodontist assesses the root and surrounding bone.",
+        "Inflamed tissue and the affected root tip are removed.",
+        "The root end is sealed when appropriate and the gum is closed."
+      ],
+      "benefit": "Can preserve a tooth when treatment through the crown is unsuitable or insufficient.",
+      "risk": "Infection may persist, and surgery may affect nearby structures. Extraction may still be needed.",
+      "recovery": "Gum discomfort may settle relatively quickly. Bone around the root can take months to heal.",
+      "draftAftercare": "Attend the wound check and follow-up imaging recommended by the endodontist.",
+      "sources": [
+        "https://www.aae.org/patients/root-canal-treatment/endodontic-treatment-options/endodontic-surgery/endodontic-surgery-explained/"
+      ]
+    },
+    {
+      "id": "dentures",
+      "title": "Complete and partial dentures",
+      "category": "Restorative",
+      "condition": "Several or all teeth in an arch may be missing. Partial dentures replace some teeth and complete dentures replace an entire arch.",
+      "stages": [
+        "The dentist examines the mouth and measures the supporting tissues.",
+        "A trial fitting checks appearance, speech and bite when appropriate.",
+        "The removable denture is delivered and adjusted as the mouth adapts."
+      ],
+      "benefit": "Can help restore chewing, speech and facial support.",
+      "risk": "Rubbing, sore spots and changes in fit can occur as gums and bone change.",
+      "recovery": "Adapting to speaking and chewing with dentures can take several weeks.",
+      "draftAftercare": "Clean the denture and mouth daily as demonstrated. Ask for an adjustment if sore spots persist.",
+      "sources": [
+        "https://www.nhs.uk/tests-and-treatments/dentures/"
+      ]
+    },
+    {
+      "id": "full-arch",
+      "title": "All-on-4 and All-on-6 dental implants",
+      "category": "Implants",
+      "condition": "A complete arch of replacement teeth can sometimes be fixed to four or six implants. Available bone and the planned bite guide the choice.",
+      "stages": [
+        "The team plans implant positions and the shape of the fixed bridge.",
+        "Implants are placed. A temporary bridge may be possible if stability allows.",
+        "The final bridge is fitted after healing and checked for cleaning access."
+      ],
+      "benefit": "Can provide a stable fixed arch for a suitable patient.",
+      "risk": "Implants can fail, surrounding tissues can become inflamed and components can need repair.",
+      "recovery": "Early gum healing takes place before the deeper bone healing, which commonly requires months.",
+      "draftAftercare": "Clean beneath the whole bridge using the technique demonstrated and attend regular implant reviews.",
+      "sources": [
+        "https://academy.iti.org/academy/consensus-database/consensus-statement/-/consensus/number-of-implants-placed-for-complete-arch-fixed-prostheses/1701",
+        "https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know",
+        "https://my.clevelandclinic.org/health/procedures/10903-dental-implants"
+      ]
+    },
+    {
+      "id": "jaw-surgery",
+      "title": "Orthognathic jaw surgery",
+      "category": "Oral surgery",
+      "condition": "A marked difference in upper and lower jaw position may affect the bite and chewing despite tooth alignment.",
+      "stages": [
+        "An orthodontist and surgeon plan the bite and prepare the teeth.",
+        "One or both jaws are repositioned and stabilised under general anaesthesia.",
+        "The team monitors healing and refines the bite with orthodontic care."
+      ],
+      "benefit": "May improve jaw alignment, chewing and facial balance.",
+      "risk": "Changes in sensation, infection, bleeding, bite changes or further surgery are possible.",
+      "recovery": "Swelling can last weeks. Returning to a full diet and final healing can take months.",
+      "draftAftercare": "Follow the surgical team’s diet, oral hygiene and review plan. Seek emergency care for breathing difficulty.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/procedures/jaw-surgery",
+        "https://www.cuh.nhs.uk/patient-information/surgery-to-the-mouth-and-jaws-post-operative-advice/"
+      ]
+    },
+    {
+      "id": "checkup",
+      "title": "Dental check-up",
+      "category": "General Dentistry",
+      "condition": "A routine check-up gives you a chance to discuss concerns and helps a dentist spot changes in your teeth, gums and mouth.",
+      "stages": [
+        "The dentist asks about your health, daily care and any symptoms.",
+        "A small mirror helps the dentist inspect teeth and gums. X-rays may be discussed if needed.",
+        "You review the findings, possible next steps and when to return."
+      ],
+      "benefit": "An examination may find problems before you notice symptoms.",
+      "risk": "Examining a sensitive area may feel uncomfortable. Tell the dentist if you need a pause.",
+      "recovery": "A routine visual examination generally requires no recovery time.",
+      "draftAftercare": "Follow the dental team’s advice on daily care and your next visit.",
+      "sources": [
+        "https://www.nhs.uk/live-well/healthy-teeth-and-gums/dental-check-ups/"
+      ]
+    },
+    {
+      "id": "bonding",
+      "title": "Dental bonding",
+      "category": "Cosmetic Dentistry",
+      "condition": "A small gap, chipped edge or uneven tooth shape may be suitable for tooth-coloured resin after examination.",
+      "stages": [
+        "The dentist checks your bite, matches the shade and prepares the surface.",
+        "Composite resin is shaped along the tooth edge.",
+        "A curing light hardens the material. The dentist smooths it and checks your bite."
+      ],
+      "benefit": "Bonding can reshape a small area while preserving much of the natural tooth.",
+      "risk": "Resin can stain, chip or need repair over time.",
+      "recovery": "Many people return to normal activities the same day.",
+      "draftAftercare": "Avoid biting hard objects. Contact your dentist if the edge feels rough or your bite changes.",
+      "sources": [
+        "https://my.clevelandclinic.org/health/treatments/10922-dental-bonding"
+      ]
+    }
+  ],
+  "concerns": [
+    {
+      "id": "tooth-pain",
+      "title": "Tooth pain",
+      "causes": "Decay, a cracked tooth or an infection can cause pain that feels similar.",
+      "options": "An exam and sometimes an X-ray guide options such as a filling, root canal treatment or extraction.",
+      "when": "Arrange a dental visit if pain lasts over two days. Seek urgent dental care for severe pain, swelling or fever. Breathing or swallowing difficulty needs emergency care now.",
+      "teeth": [
+        46
+      ],
+      "sources": [
+        "https://www.nhs.uk/symptoms/toothache/",
+        "https://www.nhs.uk/conditions/dental-abscess/"
+      ]
+    },
+    {
+      "id": "yellow-teeth",
+      "title": "Yellow teeth",
+      "causes": "Natural tooth colour, surface stains and changes inside a tooth can affect shade.",
+      "options": "Depending on the cause, options include professional cleaning or supervised whitening of natural teeth.",
+      "when": "Ask about gradual changes during a check-up. Arrange a prompt assessment for a single tooth changing colour after an injury.",
+      "teeth": [
+        11,
+        12,
+        21,
+        22
+      ],
+      "sources": [
+        "https://www.mouthhealthy.org/all-topics-a-z/teeth-whitening/",
+        "https://www.nhs.uk/tests-and-treatments/teeth-whitening/",
+        "https://www.nhs.uk/conditions/chipped-broken-or-cracked-tooth/"
+      ]
+    },
+    {
+      "id": "missing-teeth",
+      "title": "Missing teeth",
+      "causes": "Decay, gum disease, injury or a tooth that never developed can leave a gap.",
+      "options": "A dentist can discuss monitoring the space, a bridge, removable denture or implant.",
+      "when": "A newly knocked-out permanent tooth needs emergency dental care immediately. For an older gap, book a planned assessment.",
+      "teeth": [
+        25
+      ],
+      "sources": [
+        "https://www.nhs.uk/tests-and-treatments/dentures/",
+        "https://www.nhs.uk/conditions/knocked-out-tooth/"
+      ]
+    },
+    {
+      "id": "broken-teeth",
+      "title": "Broken teeth",
+      "causes": "Injury or biting on a weakened tooth can chip the enamel or break a deeper part of the tooth.",
+      "options": "Depending on depth, a dentist may reattach a fragment or discuss bonding, a filling, crown or root canal.",
+      "when": "Arrange a dental exam. Seek urgent care for severe pain or a loose tooth after trauma. Heavy bleeding that will not stop needs emergency care.",
+      "teeth": [
+        11
+      ],
+      "sources": [
+        "https://www.nhs.uk/conditions/chipped-broken-or-cracked-tooth/"
+      ]
+    },
+    {
+      "id": "bleeding-gums",
+      "title": "Bleeding gums",
+      "causes": "Plaque-related gum inflammation is common. A dental exam can look for gum disease and other causes.",
+      "options": "A dentist may discuss cleaning technique, professional cleaning or deeper periodontal treatment.",
+      "when": "Book a visit for repeated bleeding. Very sore swollen gums or newly loose teeth need urgent dental advice.",
+      "teeth": [
+        31,
+        32,
+        41,
+        42
+      ],
+      "sources": [
+        "https://www.nhs.uk/conditions/gum-disease/",
+        "https://www.perio.org/for-patients/periodontal-treatments-and-procedures/non-surgical-treatments/"
+      ]
+    },
+    {
+      "id": "crooked-teeth",
+      "title": "Crooked teeth",
+      "causes": "Differences in jaw size, available space and tooth position can lead to crowding or an uneven bite.",
+      "options": "An orthodontist can assess monitoring, braces or clear aligners based on the bite and dental health.",
+      "when": "Arrange an orthodontic assessment if cleaning, biting or chewing is difficult. Sudden changes in tooth position need a dental exam.",
+      "teeth": [
+        32,
+        31,
+        41,
+        42
+      ],
+      "sources": [
+        "https://my.clevelandclinic.org/health/diseases/22010-malocclusion",
+        "https://www.mouthhealthy.org/all-topics-a-z/orthodontics/"
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "title": "Tooth sensitivity",
+      "causes": "Exposed roots, worn enamel, a crack or a cavity can make a tooth respond sharply to cold or heat.",
+      "options": "The dentist may consider a sensitivity toothpaste, fluoride, treating decay or repairing a damaged tooth.",
+      "when": "Book a visit for recurrent sensitivity. Lingering pain, swelling or severe pain needs prompt dental attention.",
+      "teeth": [
+        14,
+        24
+      ],
+      "sources": [
+        "https://www.mouthhealthy.org/all-topics-a-z/sensitive-teeth",
+        "https://www.nhs.uk/symptoms/toothache/"
+      ]
+    },
+    {
+      "id": "receding-gums",
+      "title": "Receding gums",
+      "causes": "A receding gumline exposes more of the root. Possible factors include gum disease and mechanical wear from brushing.",
+      "options": "After an exam, care may include help with gentle cleaning, periodontal treatment or selected gum graft surgery.",
+      "when": "Book a gum assessment for a changing gumline or new root sensitivity. Seek prompt advice if teeth are becoming loose.",
+      "teeth": [
+        33,
+        34,
+        43,
+        44
+      ],
+      "sources": [
+        "https://www.perio.org/for-patients/periodontal-treatments-and-procedures/surgical-procedures/",
+        "https://www.nhs.uk/conditions/gum-disease/",
+        "https://www.mouthhealthy.org/all-topics-a-z/sensitive-teeth"
+      ]
+    },
+    {
+      "id": "bad-breath",
+      "title": "Bad breath",
+      "causes": "Plaque, gum disease and dry mouth can contribute. The source can also be outside the teeth or gums.",
+      "options": "A dentist can check for decay or gum disease and discuss cleaning and dry-mouth care.",
+      "when": "See a dentist if bad breath persists despite regular cleaning or occurs with bleeding, swollen gums or toothache.",
+      "teeth": [
+        36,
+        37,
+        46,
+        47
+      ],
+      "sources": [
+        "https://www.nhs.uk/symptoms/bad-breath/",
+        "https://www.nhs.uk/conditions/gum-disease/"
+      ]
+    },
+    {
+      "id": "cavities",
+      "title": "Dental cavities",
+      "causes": "Acid produced by plaque bacteria can damage enamel and eventually create a hole in the tooth.",
+      "options": "Early damage may respond to fluoride and prevention. A cavity may need a filling, and deeper disease may need additional treatment.",
+      "when": "Book an examination for a visible hole, new pain or sensitivity. Seek urgent dental advice for swelling or fever.",
+      "teeth": [
+        16,
+        36
+      ],
+      "sources": [
+        "https://www.nhs.uk/conditions/tooth-decay/",
+        "https://www.nhs.uk/conditions/dental-abscess/"
+      ]
+    }
+  ]
+}

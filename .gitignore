@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+dist
+.env*
+!.env.example
+*.tsbuildinfo
+.next-dev
+.open-next
+.wrangler
+.dev.vars
+cloudflare-env.d.ts
