@@ -1,0 +1,1094 @@
+"use client";
+import { useEffect, useState } from "react";
+import {
+  CalendarDays,
+  Eye,
+  EyeOff,
+  Image as ImageIcon,
+  LogOut,
+  MessageCircle,
+  Phone,
+  Settings,
+  Stethoscope,
+  UserRound,
+} from "lucide-react";
+import {
+  browserSessionPersistence,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from "firebase/auth";
+import { getFirebaseAuth, hasFirebaseClientConfig } from "@/lib/firebase/client";
+import { buildTelUrl, buildWhatsAppUrl } from "@/lib/clinicInfo";
+
+type Appointment = {
+  id: string;
+  patientName: string;
+  whatsappNumber: string;
+  serviceName: string;
+  preferredDate: string;
+  preferredTime: string;
+  message?: string;
+  status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
+};
+
+type ServiceItem = {
+  id: string;
+  name: string;
+  description: string;
+  imageUrl?: string;
+  imagePublicId?: string;
+  active: boolean;
+  sortOrder: number;
+};
+
+type GalleryItem = {
+  id: string;
+  title: string;
+  category: string;
+  imageUrl: string;
+  publicId?: string;
+  altText?: string;
+  sortOrder: number;
+};
+
+const STATUSES: Appointment["status"][] = [
+  "Pending",
+  "Confirmed",
+  "Completed",
+  "Cancelled",
+];
+
+const LIGHT_INPUT: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  borderRadius: "10px",
+  border: "1px solid #cbd5e1",
+  backgroundColor: "#f8fafc",
+  color: "#0f172a",
+  fontSize: "14px",
+  outline: "none",
+};
+
+const CARD_STYLE: React.CSSProperties = {
+  backgroundColor: "#ffffff",
+  border: "1px solid #e2e8f0",
+  borderRadius: "16px",
+  padding: "20px",
+  boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
+};
+
+type Tab =
+  | "Appointments"
+  | "Services"
+  | "Gallery"
+  | "Doctor Profile"
+  | "Clinic Settings";
+
+export default function AdminPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [tab, setTab] = useState<Tab>("Appointments");
+
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
+  const [services, setServices] = useState<ServiceItem[]>([]);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // New service form
+  const [svcName, setSvcName] = useState("");
+  const [svcDesc, setSvcDesc] = useState("");
+
+  // New gallery form
+  const [galTitle, setGalTitle] = useState("");
+  const [galCategory, setGalCategory] = useState("Clinic");
+  const [galFile, setGalFile] = useState<File | null>(null);
+
+  // Doctor & Clinic Settings
+  const [doctorBio, setDoctorBio] = useState("");
+  const [doctorPhotoUrl, setDoctorPhotoUrl] = useState("");
+  const [doctorPhotoFile, setDoctorPhotoFile] = useState<File | null>(null);
+  const [clinicPhone1, setClinicPhone1] = useState("+91 81213 29450");
+  const [clinicPhone2, setClinicPhone2] = useState("+91 63000 69849");
+  const [clinicHours, setClinicHours] = useState("Daily, 9:00 AM–9:00 PM");
+  const [clinicAddress, setClinicAddress] = useState(
+    "Reddy Colony / opposite Bus Stand, LBS Road / Pileru Main Road, Pileru, Andhra Pradesh – 517214",
+  );
+  const [notice, setNotice] = useState("");
+
+  const configured = hasFirebaseClientConfig();
+
+  useEffect(() => {
+    if (!configured) return;
+    const auth = getFirebaseAuth();
+    return onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      if (u) void loadAll(u);
+    });
+  }, [configured]);
+
+  // Auto-logout after 30 minutes of inactivity
+  useEffect(() => {
+    if (!user) return;
+    const IDLE_MS = 30 * 60 * 1000;
+    let timer: ReturnType<typeof setTimeout>;
+    const reset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        void signOut(getFirebaseAuth());
+        setAuthError("Signed out due to inactivity.");
+      }, IDLE_MS);
+    };
+    const events = ["mousemove", "keydown", "click", "scroll", "touchstart"] as const;
+    events.forEach((ev) => window.addEventListener(ev, reset, { passive: true }));
+    reset();
+    return () => {
+      clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, reset));
+    };
+  }, [user]);
+
+  async function loadAll(u: User) {
+    setLoading(true);
+    try {
+      const token = await u.getIdToken();
+      const headers = { Authorization: `Bearer ${token}` };
+      const [apptRes, svcRes, galRes, setRes] = await Promise.all([
+        fetch("/api/appointments", { headers }),
+        fetch("/api/admin/data?collection=services", { headers }),
+        fetch("/api/admin/data?collection=gallery", { headers }),
+        fetch("/api/admin/data?collection=clinicSettings", { headers }),
+      ]);
+      if ([apptRes, svcRes, galRes, setRes].some((r) => r.status === 401)) {
+        await signOut(getFirebaseAuth());
+        setAuthError("Session expired. Please sign in again.");
+        return;
+      }
+      if (apptRes.ok) {
+        const d = await apptRes.json();
+        setAppointments(d.appointments || []);
+      }
+      if (svcRes.ok) {
+        const d = await svcRes.json();
+        setServices(d.items || []);
+      }
+      if (galRes.ok) {
+        const d = await galRes.json();
+        setGallery(d.items || []);
+      }
+      if (setRes.ok) {
+        const d = await setRes.json();
+        const cfg = (d.items || []).find((i: { id: string }) => i.id === "main");
+        if (cfg) {
+          if (cfg.doctorBio) setDoctorBio(cfg.doctorBio);
+          if (cfg.doctorPhotoUrl) setDoctorPhotoUrl(cfg.doctorPhotoUrl);
+          if (cfg.phone1) setClinicPhone1(cfg.phone1);
+          if (cfg.phone2) setClinicPhone2(cfg.phone2);
+          if (cfg.workingHours) setClinicHours(cfg.workingHours);
+          if (cfg.address) setClinicAddress(cfg.address);
+        }
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError("");
+    try {
+      const auth = getFirebaseAuth();
+      await setPersistence(auth, browserSessionPersistence);
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch {
+      setAuthError("Invalid admin credentials.");
+    }
+  }
+
+  async function updateStatus(id: string, status: Appointment["status"]) {
+    if (!user) return;
+    const token = await user.getIdToken();
+    const res = await fetch("/api/appointments", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.ok) {
+      setAppointments((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, status } : a)),
+      );
+    }
+  }
+
+  async function addService(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user || !svcName.trim()) return;
+    const token = await user.getIdToken();
+    const res = await fetch("/api/admin/data", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        collection: "services",
+        data: {
+          name: svcName.trim(),
+          description: svcDesc.trim(),
+          active: true,
+          sortOrder: services.length + 1,
+        },
+      }),
+    });
+    if (res.ok) {
+      setSvcName("");
+      setSvcDesc("");
+      void loadAll(user);
+    }
+  }
+
+  async function addGalleryImage(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user || !galFile || !galTitle.trim()) return;
+    setNotice("Uploading image to Cloudinary...");
+    const token = await user.getIdToken();
+    const form = new FormData();
+    form.append("file", galFile);
+    form.append("folder", "mahidental-care/gallery");
+
+    const up = await fetch("/api/admin/upload", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+    if (!up.ok) {
+      setNotice("Image upload failed.");
+      return;
+    }
+    const { url, publicId } = await up.json();
+    const res = await fetch("/api/admin/data", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        collection: "gallery",
+        data: {
+          title: galTitle.trim(),
+          category: galCategory,
+          imageUrl: url,
+          publicId,
+          altText: galTitle.trim(),
+          sortOrder: gallery.length + 1,
+        },
+      }),
+    });
+    if (res.ok) {
+      setGalTitle("");
+      setGalFile(null);
+      setNotice("Image saved.");
+      void loadAll(user);
+    }
+  }
+
+  async function deleteItem(collection: "services" | "gallery", id: string, publicId?: string) {
+    if (!user) return;
+    const token = await user.getIdToken();
+    const res = await fetch("/api/admin/data", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ collection, id, publicId }),
+    });
+    if (res.ok) void loadAll(user);
+  }
+
+  async function saveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) return;
+    const token = await user.getIdToken();
+    let photoUrl = doctorPhotoUrl;
+
+    if (doctorPhotoFile) {
+      setNotice("Uploading doctor photo...");
+      const form = new FormData();
+      form.append("file", doctorPhotoFile);
+      form.append("folder", "mahidental-care/doctor");
+      const up = await fetch("/api/admin/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      if (up.ok) {
+        const uploaded = await up.json();
+        photoUrl = uploaded.url;
+        setDoctorPhotoUrl(photoUrl);
+        setDoctorPhotoFile(null);
+      }
+    }
+
+    const res = await fetch("/api/admin/data", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        collection: "clinicSettings",
+        id: "main",
+        data: {
+          doctorBio,
+          doctorPhotoUrl: photoUrl,
+          phone1: clinicPhone1,
+          phone2: clinicPhone2,
+          workingHours: clinicHours,
+          address: clinicAddress,
+        },
+      }),
+    });
+    setNotice(res.ok ? "Clinic settings saved." : "Failed to save settings.");
+  }
+
+  if (!configured) {
+    return (
+      <main
+        style={{
+          minHeight: "100vh",
+          backgroundColor: "#060919",
+          color: "#ffffff",
+          display: "grid",
+          placeItems: "center",
+          padding: "24px",
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "440px",
+            backgroundColor: "#0e132b",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
+            borderRadius: "16px",
+            padding: "32px",
+            display: "grid",
+            gap: "12px",
+          }}
+        >
+          <h1 style={{ margin: 0, fontSize: "22px" }}>Admin Dashboard</h1>
+          <p style={{ margin: 0, fontSize: "14px", opacity: 0.8 }}>
+            Configure Firebase environment variables in .env.local to enable admin sign-in.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <main
+        style={{
+          minHeight: "100vh",
+          backgroundColor: "#060919",
+          color: "#ffffff",
+          display: "grid",
+          placeItems: "center",
+          padding: "24px",
+        }}
+      >
+        <div
+          style={{
+            width: "100%",
+            maxWidth: "420px",
+            backgroundColor: "#0e132b",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
+            borderRadius: "16px",
+            padding: "36px 32px",
+            boxShadow: "0 24px 48px rgba(0, 0, 0, 0.45)",
+            display: "grid",
+            gap: "24px",
+          }}
+        >
+          <div style={{ display: "grid", gap: "6px", textAlign: "center" }}>
+            <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "10px" }}>
+              <img src="/mark.svg" alt="" width={28} height={28} />
+              <span style={{ fontSize: "18px", fontWeight: 700, letterSpacing: "0.02em" }}>
+                MAHIDENTAL CARE
+              </span>
+            </div>
+            <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 600 }}>Admin Sign-In</h1>
+            <p style={{ margin: 0, fontSize: "13px", opacity: 0.7 }}>
+              Authorized clinic staff only
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} style={{ display: "grid", gap: "16px" }}>
+            <label style={{ display: "grid", gap: "6px", fontSize: "13px", fontWeight: 500 }}>
+              <span>Email</span>
+              <input
+                type="email"
+                required
+                placeholder="admin@mahidentalcare.in"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "11px 14px",
+                  borderRadius: "10px",
+                  border: "1px solid rgba(255, 255, 255, 0.16)",
+                  backgroundColor: "#141a38",
+                  color: "#ffffff",
+                  fontSize: "14px",
+                  outline: "none",
+                }}
+              />
+            </label>
+            <label style={{ display: "grid", gap: "6px", fontSize: "13px", fontWeight: 500 }}>
+              <span>Password</span>
+              <div style={{ position: "relative" }}>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "11px 42px 11px 14px",
+                    borderRadius: "10px",
+                    border: "1px solid rgba(255, 255, 255, 0.16)",
+                    backgroundColor: "#141a38",
+                    color: "#ffffff",
+                    fontSize: "14px",
+                    outline: "none",
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((v) => !v)}
+                  style={{
+                    position: "absolute",
+                    right: "10px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: 0,
+                    color: "rgba(255, 255, 255, 0.7)",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    padding: "4px",
+                  }}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </label>
+            {authError && (
+              <p style={{ margin: 0, color: "#f87171", fontSize: "13px", textAlign: "center" }}>
+                {authError}
+              </p>
+            )}
+            <button
+              type="submit"
+              className="btn book"
+              style={{ width: "100%", justifyContent: "center", padding: "12px 16px", marginTop: "4px" }}
+            >
+              Sign In
+            </button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
+  const visible = appointments.filter((a) => {
+    if (statusFilter !== "All" && a.status !== statusFilter) return false;
+    if (dateFilter && a.preferredDate !== dateFilter) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      return (
+        a.patientName.toLowerCase().includes(q) ||
+        a.whatsappNumber.toLowerCase().includes(q) ||
+        a.serviceName.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const counts = {
+    total: appointments.length,
+    pending: appointments.filter((a) => a.status === "Pending").length,
+    confirmed: appointments.filter((a) => a.status === "Confirmed").length,
+    completed: appointments.filter((a) => a.status === "Completed").length,
+  };
+
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#f4f7f9",
+        color: "#0f172a",
+        display: "flex",
+        flexWrap: "wrap",
+      }}
+    >
+      {/* Left Sidebar */}
+      <aside
+        style={{
+          width: "240px",
+          flexShrink: 0,
+          backgroundColor: "#ffffff",
+          borderRight: "1px solid #e2e8f0",
+          padding: "24px 16px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: "24px",
+        }}
+      >
+        <div style={{ display: "grid", gap: "24px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "0 8px" }}>
+            <img src="/mark.svg" alt="" width={26} height={26} />
+            <span style={{ fontWeight: 700, fontSize: "15px", color: "#0f172a" }}>
+              MAHI DENTAL
+            </span>
+          </div>
+
+          <div style={{ display: "grid", gap: "6px" }}>
+            <div
+              style={{
+                fontSize: "11px",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                color: "#94a3b8",
+                padding: "0 12px 4px",
+                textTransform: "uppercase",
+              }}
+            >
+              Clinic
+            </div>
+            {(
+              [
+                ["Appointments", CalendarDays],
+                ["Services", Stethoscope],
+                ["Gallery", ImageIcon],
+                ["Doctor Profile", UserRound],
+                ["Clinic Settings", Settings],
+              ] as const
+            ).map(([t, Icon]) => {
+              const active = tab === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTab(t)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "10px 14px",
+                    borderRadius: "9999px",
+                    border: 0,
+                    cursor: "pointer",
+                    fontSize: "14px",
+                    fontWeight: active ? 600 : 500,
+                    backgroundColor: active ? "#0d5c63" : "transparent",
+                    color: active ? "#ffffff" : "#475569",
+                    textAlign: "left",
+                  }}
+                >
+                  <Icon size={17} />
+                  <span>{t}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => signOut(getFirebaseAuth())}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            padding: "10px 14px",
+            borderRadius: "9999px",
+            border: "1px solid #e2e8f0",
+            backgroundColor: "#ffffff",
+            color: "#475569",
+            cursor: "pointer",
+            fontSize: "14px",
+            fontWeight: 500,
+          }}
+        >
+          <LogOut size={16} />
+          <span>Sign Out</span>
+        </button>
+      </aside>
+
+      {/* Main Content */}
+      <main style={{ flex: 1, minWidth: "280px", padding: "28px 32px", display: "grid", gap: "20px", alignContent: "start" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, color: "#0f172a" }}>
+              Mahi Dental Care — Admin
+            </h1>
+            <div style={{ fontSize: "13px", color: "#64748b", marginTop: "2px" }}>
+              Signed in as {user.email}
+            </div>
+          </div>
+        </div>
+
+        {/* KPI Summary Card */}
+        <div
+          style={{
+            ...CARD_STYLE,
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            gap: "16px",
+          }}
+        >
+          {[
+            ["Total Requests", counts.total, "#0f172a"],
+            ["Pending", counts.pending, "#d97706"],
+            ["Confirmed", counts.confirmed, "#0d5c63"],
+            ["Completed", counts.completed, "#16a34a"],
+          ].map(([label, val, color]) => (
+            <div key={String(label)}>
+              <div style={{ fontSize: "13px", color: "#64748b" }}>{label}</div>
+              <div style={{ fontSize: "26px", fontWeight: 700, color: String(color), marginTop: "4px" }}>
+                {val}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {notice && (
+          <div style={{ ...CARD_STYLE, padding: "12px 16px", fontSize: "14px", color: "#0d5c63", fontWeight: 500 }}>
+            {notice}
+          </div>
+        )}
+
+        {tab === "Appointments" && (
+          <div style={{ ...CARD_STYLE, display: "grid", gap: "16px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+              <strong style={{ fontSize: "16px" }}>Appointment Requests</strong>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                <input
+                  type="search"
+                  placeholder="Search name, phone, service..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{ ...LIGHT_INPUT, width: "210px", backgroundColor: "#ffffff" }}
+                />
+                <input
+                  type="date"
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                  style={{ ...LIGHT_INPUT, width: "auto", backgroundColor: "#ffffff" }}
+                />
+                {["All", ...STATUSES].map((s) => {
+                  const active = statusFilter === s;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setStatusFilter(s)}
+                      style={{
+                        padding: "6px 14px",
+                        borderRadius: "9999px",
+                        border: active ? "1px solid #0d5c63" : "1px solid #cbd5e1",
+                        backgroundColor: active ? "#0d5c63" : "#ffffff",
+                        color: active ? "#ffffff" : "#475569",
+                        fontSize: "13px",
+                        fontWeight: 500,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {loading ? (
+              <p style={{ color: "#64748b", margin: 0 }}>Loading appointments...</p>
+            ) : visible.length === 0 ? (
+              <p style={{ color: "#64748b", margin: 0 }}>No appointments found.</p>
+            ) : (
+              <div style={{ display: "grid", gap: "10px" }}>
+                {visible.map((a) => (
+                  <div
+                    key={a.id}
+                    style={{
+                      padding: "14px 16px",
+                      borderRadius: "12px",
+                      border: "1px solid #e2e8f0",
+                      backgroundColor: "#f8fafc",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "12px",
+                    }}
+                  >
+                    <div style={{ display: "grid", gap: "4px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                        <strong style={{ color: "#0f172a", fontSize: "15px" }}>{a.patientName}</strong>
+                        <span style={{ color: "#64748b", fontSize: "13px" }}>· {a.whatsappNumber}</span>
+                        <span
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: 600,
+                            padding: "2px 8px",
+                            borderRadius: "9999px",
+                            backgroundColor: "#e2e8f0",
+                            color: "#0f172a",
+                          }}
+                        >
+                          {a.status}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: "13px", color: "#334155" }}>
+                        <strong>Service:</strong> {a.serviceName} &nbsp;·&nbsp;{" "}
+                        <strong>Date:</strong> {a.preferredDate} &nbsp;·&nbsp;{" "}
+                        <strong>Time:</strong> {a.preferredTime}
+                      </div>
+                      <div style={{ fontSize: "13px", color: "#475569" }}>
+                        <strong>Enquiry Note:</strong> {a.message ? a.message : "—"}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <a
+                        href={buildTelUrl(a.whatsappNumber)}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          padding: "7px 12px",
+                          borderRadius: "8px",
+                          border: "1px solid #cbd5e1",
+                          backgroundColor: "#ffffff",
+                          color: "#0f172a",
+                          fontSize: "13px",
+                          textDecoration: "none",
+                        }}
+                      >
+                        <Phone size={14} />
+                        Call
+                      </a>
+                      <a
+                        href={`https://wa.me/${a.whatsappNumber.replace(/\D/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          padding: "7px 12px",
+                          borderRadius: "8px",
+                          backgroundColor: "#25D366",
+                          color: "#ffffff",
+                          fontSize: "13px",
+                          fontWeight: 600,
+                          textDecoration: "none",
+                        }}
+                      >
+                        <MessageCircle size={14} />
+                        WhatsApp
+                      </a>
+                      <select
+                        style={{ ...LIGHT_INPUT, width: "auto", backgroundColor: "#ffffff" }}
+                        value={a.status}
+                        onChange={(e) =>
+                          updateStatus(a.id, e.target.value as Appointment["status"])
+                        }
+                      >
+                        {STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "Services" && (
+          <div style={{ display: "grid", gap: "20px" }}>
+            <form onSubmit={addService} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "560px" }}>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Service name</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="e.g., Dental Implants"
+                  value={svcName}
+                  onChange={(e) => setSvcName(e.target.value)}
+                  required
+                />
+              </label>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Description</span>
+                <textarea
+                  style={LIGHT_INPUT}
+                  rows={2}
+                  placeholder="Short description of the treatment..."
+                  value={svcDesc}
+                  onChange={(e) => setSvcDesc(e.target.value)}
+                />
+              </label>
+              <button
+                type="submit"
+                style={{
+                  padding: "10px 18px",
+                  borderRadius: "9999px",
+                  border: 0,
+                  backgroundColor: "#0d5c63",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Add Service
+              </button>
+            </form>
+            <div style={{ display: "grid", gap: "10px" }}>
+              {services.map((s) => (
+                <div
+                  key={s.id}
+                  style={{
+                    ...CARD_STYLE,
+                    padding: "14px 18px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <div>
+                    <strong>{s.name}</strong>
+                    <div style={{ fontSize: "13px", color: "#64748b" }}>{s.description}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteItem("services", s.id)}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "8px",
+                      border: "1px solid #fecaca",
+                      backgroundColor: "#fef2f2",
+                      color: "#dc2626",
+                      cursor: "pointer",
+                      fontSize: "13px",
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "Gallery" && (
+          <div style={{ display: "grid", gap: "20px" }}>
+            <form onSubmit={addGalleryImage} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "560px" }}>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Title</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="e.g., Clinic Reception"
+                  value={galTitle}
+                  onChange={(e) => setGalTitle(e.target.value)}
+                  required
+                />
+              </label>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Category</span>
+                <select
+                  style={LIGHT_INPUT}
+                  value={galCategory}
+                  onChange={(e) => setGalCategory(e.target.value)}
+                >
+                  <option value="Clinic">Clinic</option>
+                  <option value="Doctor">Doctor</option>
+                  <option value="Treatment">Treatment</option>
+                </select>
+              </label>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Image (JPEG/PNG/WebP, max 5 MB)</span>
+                <input
+                  style={LIGHT_INPUT}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  required
+                  onChange={(e) => setGalFile(e.target.files?.[0] || null)}
+                />
+              </label>
+              <button
+                type="submit"
+                style={{
+                  padding: "10px 18px",
+                  borderRadius: "9999px",
+                  border: 0,
+                  backgroundColor: "#0d5c63",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Upload &amp; Save
+              </button>
+            </form>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "14px" }}>
+              {gallery.map((g) => (
+                <div key={g.id} style={{ ...CARD_STYLE, padding: "12px", display: "grid", gap: "8px" }}>
+                  <img
+                    src={g.imageUrl}
+                    alt={g.altText || g.title}
+                    style={{ width: "100%", height: "120px", objectFit: "cover", borderRadius: "8px" }}
+                  />
+                  <strong style={{ fontSize: "14px" }}>{g.title}</strong>
+                  <button
+                    type="button"
+                    onClick={() => deleteItem("gallery", g.id, g.publicId)}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "8px",
+                      border: "1px solid #fecaca",
+                      backgroundColor: "#fef2f2",
+                      color: "#dc2626",
+                      cursor: "pointer",
+                      fontSize: "13px",
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "Doctor Profile" && (
+          <form onSubmit={saveSettings} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "600px" }}>
+            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <span>Doctor Photo (Dr. Jarugumalli Mahendra)</span>
+              {doctorPhotoUrl && (
+                <img
+                  src={doctorPhotoUrl}
+                  alt="Dr. Jarugumalli Mahendra"
+                  style={{ width: "96px", height: "96px", objectFit: "cover", borderRadius: "12px" }}
+                />
+              )}
+              <input
+                style={LIGHT_INPUT}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => setDoctorPhotoFile(e.target.files?.[0] || null)}
+              />
+            </label>
+            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <span>Doctor Biography (Dr. Jarugumalli Mahendra, BDS, RIMS)</span>
+              <textarea
+                style={LIGHT_INPUT}
+                rows={4}
+                placeholder="Enter verified biography for Dr. Jarugumalli Mahendra..."
+                value={doctorBio}
+                onChange={(e) => setDoctorBio(e.target.value)}
+              />
+            </label>
+            <button
+              type="submit"
+              style={{
+                padding: "10px 18px",
+                borderRadius: "9999px",
+                border: 0,
+                backgroundColor: "#0d5c63",
+                color: "#ffffff",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Save Doctor Profile
+            </button>
+          </form>
+        )}
+
+        {tab === "Clinic Settings" && (
+          <form onSubmit={saveSettings} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "600px" }}>
+            <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <span>Phone 1</span>
+              <input
+                style={LIGHT_INPUT}
+                placeholder="+91 81213 29450"
+                value={clinicPhone1}
+                onChange={(e) => setClinicPhone1(e.target.value)}
+              />
+            </label>
+            <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <span>Phone 2</span>
+              <input
+                style={LIGHT_INPUT}
+                placeholder="+91 63000 69849"
+                value={clinicPhone2}
+                onChange={(e) => setClinicPhone2(e.target.value)}
+              />
+            </label>
+            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <span>Working Hours</span>
+              <input
+                style={LIGHT_INPUT}
+                placeholder="Daily, 9:00 AM–9:00 PM"
+                value={clinicHours}
+                onChange={(e) => setClinicHours(e.target.value)}
+              />
+            </label>
+            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <span>Clinic Address</span>
+              <textarea
+                style={LIGHT_INPUT}
+                rows={2}
+                placeholder="Reddy Colony / opposite Bus Stand, LBS Road, Pileru..."
+                value={clinicAddress}
+                onChange={(e) => setClinicAddress(e.target.value)}
+              />
+            </label>
+            <button
+              type="submit"
+              style={{
+                padding: "10px 18px",
+                borderRadius: "9999px",
+                border: 0,
+                backgroundColor: "#0d5c63",
+                color: "#ffffff",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              Save Clinic Settings
+            </button>
+          </form>
+        )}
+      </main>
+    </div>
+  );
+}

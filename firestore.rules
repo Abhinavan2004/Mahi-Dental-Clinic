@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Appointments: public cannot read, list, update, or delete.
+    // Created via Next.js server endpoint (/api/appointments).
+    match /appointments/{appointmentId} {
+      allow read, write: if false;
+    }
+
+    // Publicly readable clinic content; writes only via Admin SDK
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /gallery/{imageId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /clinicSettings/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && request.auth.uid == adminId;
+      allow write: if false;
+    }
+  }
+}

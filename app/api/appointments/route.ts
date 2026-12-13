@@ -1,0 +1,124 @@
+import { NextRequest, NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
+import { getAdminDb, verifyAdminRequest } from "@/lib/firebase/admin";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+
+const NO_STORE = { "Cache-Control": "no-store" };
+const VALID_STATUSES = ["Pending", "Confirmed", "Completed", "Cancelled"] as const;
+
+export async function GET(req: NextRequest) {
+  const admin = await verifyAdminRequest(req);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+  }
+
+  try {
+    const snap = await getAdminDb()
+      .collection("appointments")
+      .orderBy("createdAt", "desc")
+      .limit(100)
+      .get();
+    const appointments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    return NextResponse.json({ appointments }, { headers: NO_STORE });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to load appointments" },
+      { status: 500, headers: NO_STORE },
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  if (!checkRateLimit(`appt:${getClientIp(req)}`, 5, 60_000)) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again shortly." },
+      { status: 429, headers: NO_STORE },
+    );
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400, headers: NO_STORE });
+  }
+
+  const patientName = String(body.patientName || "").trim();
+  const whatsappNumber = String(body.whatsappNumber || "").replace(/\s+/g, "");
+  const serviceId = String(body.serviceId || "").trim();
+  const serviceName = String(body.serviceName || "").trim();
+  const preferredDate = String(body.preferredDate || "").trim();
+  const preferredTime = String(body.preferredTime || "").trim();
+  const message = String(body.message || "").trim().slice(0, 500);
+
+  if (
+    !patientName ||
+    patientName.length > 100 ||
+    !/^\+?\d{10,15}$/.test(whatsappNumber) ||
+    !serviceName ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) ||
+    !/^\d{2}:\d{2}$/.test(preferredTime)
+  ) {
+    return NextResponse.json(
+      { error: "Please fill all required appointment fields" },
+      { status: 400, headers: NO_STORE },
+    );
+  }
+
+  try {
+    const docRef = await getAdminDb().collection("appointments").add({
+      patientName,
+      whatsappNumber,
+      serviceId,
+      serviceName,
+      preferredDate,
+      preferredTime,
+      message,
+      status: "Pending",
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    return NextResponse.json(
+      { id: docRef.id, status: "Pending" },
+      { status: 201, headers: NO_STORE },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Could not save appointment" },
+      { status: 503, headers: NO_STORE },
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  const admin = await verifyAdminRequest(req);
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
+  }
+
+  let body: { id?: unknown; status?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400, headers: NO_STORE });
+  }
+
+  const id = String(body.id || "").trim();
+  const status = String(body.status || "").trim();
+  if (!id || !VALID_STATUSES.includes(status as (typeof VALID_STATUSES)[number])) {
+    return NextResponse.json({ error: "Invalid id or status" }, { status: 400, headers: NO_STORE });
+  }
+
+  try {
+    await getAdminDb().collection("appointments").doc(id).update({
+      status,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    return NextResponse.json({ id, status }, { headers: NO_STORE });
+  } catch {
+    return NextResponse.json(
+      { error: "Could not update appointment" },
+      { status: 500, headers: NO_STORE },
+    );
+  }
+}

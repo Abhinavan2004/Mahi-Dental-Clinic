@@ -1,0 +1,39 @@
+MAHIDENTAL CARE   |   Source code + 3D images
+
+ముందుగా ZIP మొత్తాన్ని Extract చేయండి. 3D-Images ఫోల్డర్‌లోని index.html ఫైల్‌ను
+Chrome లేదా Edgeలో ఓపెన్ చేయండి. చిత్రంపై క్లిక్ చేస్తే పెద్దగా కనిపిస్తుంది.
+View 3D ఎంచుకుని మోడల్‌ను తిప్పి చూడవచ్చు. Treatments విభాగంలో Play నొక్కండి.
+
+Open the gallery
+  1. Extract the entire ZIP. Keep the folders together.
+  2. Double-click 3D-Images/index.html. No server or account is needed for the gallery.
+  3. Click any image to open the original, or choose View 3D on supported cards.
+     Drag to rotate, pinch to zoom, or use the arrow and + / - keys on the canvas.
+     Treatment cards have playback and a draggable timeline.
+     If a file manager blocks local scripts, open the extracted HTML in a desktop
+     browser or open the PNG files directly.
+
+Where to find the files
+  3D-Images/Anatomy      22 transparent PNG renders. Includes 9 tooth models
+                         with matching cutaways, the arch, upper and lower jaws
+                         and the assembled 32-tooth mouth.
+  3D-Images/Treatments   28 transparent PNG frames from the treatment scenes.
+                         The static frames show selected stages of the animations.
+  public/art             5 original website illustrations in WebP.
+  public/models          10 original GLB assets and the web viewer.
+                         The website assembles these reusable models into the jaws.
+  scripts/models         Blender generator and editable Three.js scene code.
+  3D-Images/Viewer       Local gallery source, catalogue and offline viewer bundle.
+                         The bundle embeds the same GLB files for file-based use.
+                         For an optional rebuild, after npm ci run
+                         npm install --no-save --package-lock=false esbuild@0.28.2
+                         node 3D-Images/Viewer/build.mjs
+
+Run the full website
+  Follow README.md in this folder for setup and deployment. The gallery runs
+  independently. The full website uses Next.js. The backend, notifications
+  and AI features require the service configuration described in README.md.
+  No live patient files or API credentials are supplied.
+
+The models and images illustrate dental concepts. These are simplified examples.
+Clinical review is needed before patient-facing use.

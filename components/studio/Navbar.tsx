@@ -1,0 +1,108 @@
+"use client";
+import { useState } from "react";
+import { CalendarDays, Menu, Phone, X } from "lucide-react";
+import { CLINIC_INFO, buildTelUrl } from "@/lib/clinicInfo";
+
+const NAV_LINKS: [string, string][] = [
+  ["Home", "overview"],
+  ["3D Explorer", "explorer"],
+  ["Treatments", "treatments"],
+  ["About", "about"],
+  ["Contact", "contact"],
+];
+
+export function Logo() {
+  return (
+    <div className="brand">
+      <img src="/mark.svg" alt="" />
+      <span>
+        MAHIDENTAL <b>CARE</b>
+      </span>
+    </div>
+  );
+}
+
+export function Navbar({
+  route,
+  go,
+}: {
+  route: string;
+  go: (id: string) => void;
+}) {
+  const [menu, menuOpen] = useState(false);
+
+  const handleAction = (target: string) => {
+    menuOpen(false);
+    go(target);
+  };
+
+  return (
+    <header className="nav-shell">
+      <div className="wrap nav">
+        <a
+          className="brand-link"
+          aria-label="MAHIDENTAL CARE home"
+          href="#overview"
+        >
+          <Logo />
+        </a>
+        <nav aria-label="Main navigation">
+          {NAV_LINKS.map(([name, r]) => (
+            <a
+              key={r}
+              className={
+                (!route && r === "overview") || route === r ? "selected" : ""
+              }
+              href={"#" + r}
+            >
+              {name}
+            </a>
+          ))}
+        </nav>
+        <div className="nav-right">
+          <a
+            className="portal-link"
+            href={buildTelUrl(CLINIC_INFO.phones[0])}
+            aria-label={`Call ${CLINIC_INFO.phones[0]}`}
+          >
+            <Phone size={16} />
+            Call
+          </a>
+          <button className="btn book" onClick={() => handleAction("book")}>
+            <CalendarDays size={16} />
+            Book Appointment
+          </button>
+          <button
+            className="nav-menu"
+            aria-label="Toggle navigation"
+            aria-expanded={menu}
+            onClick={() => menuOpen(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+      {menu && (
+        <nav className="mobile-menu" aria-label="Mobile navigation">
+          {NAV_LINKS.map(([s, r]) => (
+            <a key={r} href={"#" + r} onClick={() => menuOpen(false)}>
+              {s}
+            </a>
+          ))}
+          <a href={buildTelUrl(CLINIC_INFO.phones[0])} onClick={() => menuOpen(false)}>
+            Call {CLINIC_INFO.phones[0]}
+          </a>
+          <a
+            href="#book"
+            onClick={(e) => {
+              e.preventDefault();
+              handleAction("book");
+            }}
+          >
+            Book Appointment
+          </a>
+        </nav>
+      )}
+    </header>
+  );
+}
