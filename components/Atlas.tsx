@@ -312,20 +312,22 @@ export default function Atlas({
               <option value="lower">Lower jaw</option>
             </select>
           </label>
-          <label>
-            Jaw opening
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step=".01"
-              value={op}
-              onChange={(e) => {
-                setOp(+e.target.value);
-                inspect(false);
-              }}
-            />
-          </label>
+          {jaw === "both" && (
+            <label>
+              Jaw opening
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step=".01"
+                value={op}
+                onChange={(e) => {
+                  setOp(+e.target.value);
+                  inspect(false);
+                }}
+              />
+            </label>
+          )}
           <label>
             Highlight tooth group
             <select
