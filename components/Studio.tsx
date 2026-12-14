@@ -53,7 +53,6 @@ const routes: Record<string, string> = {
 };
 import { Navbar } from "./studio/Navbar";
 import { Footer } from "./studio/Footer";
-import { WhatsAppFloat } from "./studio/WhatsAppFloat";
 export default function Studio() {
   const [route, setRoute] = useState(""),
     [filter, setFilter] = useState(""),
@@ -129,7 +128,6 @@ export default function Studio() {
         Skip to treatments
       </a>
       <Navbar route={route} go={go} />
-      <WhatsAppFloat />
       <main>
         <Hero go={go} />
         <section id="treatments" className="treatment-section">

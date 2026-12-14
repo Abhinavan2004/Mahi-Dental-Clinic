@@ -803,7 +803,7 @@ footer button {
 .ai-launch {
   position: fixed;
   z-index: 9;
-  bottom: 20px;
+  bottom: 76px;
   right: 24px;
   padding: 9px 17px 9px 10px;
   border-radius: 30px;
@@ -2224,7 +2224,7 @@ fieldset {
   }
   .ai-launch {
     right: 13px;
-    bottom: 14px;
+    bottom: 90px;
   }
   .library-list {
     grid-template-columns: 1fr;

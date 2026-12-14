@@ -132,7 +132,7 @@ export function Footer({ go }: { go: (id: string) => void }) {
                 display: "inline-flex",
                 gap: "10px",
                 alignItems: "center",
-                color: "#a5b4fc",
+                color: "#25D366",
                 fontWeight: 600,
               }}
             >
@@ -146,7 +146,7 @@ export function Footer({ go }: { go: (id: string) => void }) {
                 display: "inline-flex",
                 gap: "10px",
                 alignItems: "center",
-                color: "#25D366",
+                color: "#a5b4fc",
                 font: "inherit",
                 fontWeight: 600,
                 background: "none",
@@ -198,7 +198,7 @@ export function Footer({ go }: { go: (id: string) => void }) {
           <span>
             © {new Date().getFullYear()} {CLINIC_INFO.name}. All Rights Reserved.
           </span>
-          <button onClick={() => go("admin")}>Team sign-in</button>
+          <button onClick={() => go("admin")}>Team avasolutions</button>
         </div>
       </div>
     </footer>
