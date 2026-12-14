@@ -122,6 +122,8 @@ export default function AdminPage() {
   const [clinicAddress, setClinicAddress] = useState(
     "Reddy Colony / opposite Bus Stand, LBS Road / Pileru Main Road, Pileru, Andhra Pradesh – 517214",
   );
+  const [editingDoctor, setEditingDoctor] = useState(false);
+  const [editingSettings, setEditingSettings] = useState(false);
   const [notice, setNotice] = useState("");
 
   const configured = hasFirebaseClientConfig();
@@ -360,7 +362,13 @@ export default function AdminPage() {
         },
       }),
     });
-    setNotice(res.ok ? "Clinic settings saved." : "Failed to save settings.");
+    if (res.ok) {
+      setNotice("Saved successfully.");
+      setEditingDoctor(false);
+      setEditingSettings(false);
+    } else {
+      setNotice("Failed to save settings.");
+    }
   }
 
   if (!configured) {
@@ -539,7 +547,7 @@ export default function AdminPage() {
     <div
       style={{
         minHeight: "100vh",
-        backgroundColor: "#f4f7f9",
+        backgroundColor: "#f7f7fb",
         color: "#0f172a",
         display: "flex",
         flexWrap: "wrap",
@@ -605,8 +613,8 @@ export default function AdminPage() {
                     cursor: "pointer",
                     fontSize: "14px",
                     fontWeight: active ? 600 : 500,
-                    backgroundColor: active ? "#0d5c63" : "transparent",
-                    color: active ? "#ffffff" : "#475569",
+                    backgroundColor: active ? "#eeecfb" : "transparent",
+                    color: active ? "#5b46d9" : "#475569",
                     textAlign: "left",
                   }}
                 >
@@ -663,10 +671,10 @@ export default function AdminPage() {
           }}
         >
           {[
-            ["Total Requests", counts.total, "#0f172a"],
+            ["Total Requests", counts.total, "#5b46d9"],
             ["Pending", counts.pending, "#d97706"],
-            ["Confirmed", counts.confirmed, "#0d5c63"],
-            ["Completed", counts.completed, "#16a34a"],
+            ["Confirmed", counts.confirmed, "#3b82f6"],
+            ["Completed", counts.completed, "#10b981"],
           ].map(([label, val, color]) => (
             <div key={String(label)}>
               <div style={{ fontSize: "13px", color: "#64748b" }}>{label}</div>
@@ -678,7 +686,7 @@ export default function AdminPage() {
         </div>
 
         {notice && (
-          <div style={{ ...CARD_STYLE, padding: "12px 16px", fontSize: "14px", color: "#0d5c63", fontWeight: 500 }}>
+          <div style={{ ...CARD_STYLE, padding: "12px 16px", fontSize: "14px", color: "#5b46d9", fontWeight: 500 }}>
             {notice}
           </div>
         )}
@@ -711,8 +719,8 @@ export default function AdminPage() {
                       style={{
                         padding: "6px 14px",
                         borderRadius: "9999px",
-                        border: active ? "1px solid #0d5c63" : "1px solid #cbd5e1",
-                        backgroundColor: active ? "#0d5c63" : "#ffffff",
+                        border: active ? "1px solid #5b46d9" : "1px solid #cbd5e1",
+                        backgroundColor: active ? "#5b46d9" : "#ffffff",
                         color: active ? "#ffffff" : "#475569",
                         fontSize: "13px",
                         fontWeight: 500,
@@ -862,7 +870,7 @@ export default function AdminPage() {
                   padding: "10px 18px",
                   borderRadius: "9999px",
                   border: 0,
-                  backgroundColor: "#0d5c63",
+                  backgroundColor: "#5b46d9",
                   color: "#ffffff",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -949,7 +957,7 @@ export default function AdminPage() {
                   padding: "10px 18px",
                   borderRadius: "9999px",
                   border: 0,
-                  backgroundColor: "#0d5c63",
+                  backgroundColor: "#5b46d9",
                   color: "#ffffff",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -989,9 +997,27 @@ export default function AdminPage() {
         )}
 
         {tab === "Doctor Profile" && (
-          <form onSubmit={saveSettings} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "600px" }}>
-            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-              <span>Doctor Photo (Dr. Jarugumalli Mahendra)</span>
+          !editingDoctor ? (
+            <div style={{ ...CARD_STYLE, maxWidth: "600px", display: "grid", gap: "16px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <strong style={{ fontSize: "16px" }}>Dr. Jarugumalli Mahendra (BDS, RIMS)</strong>
+                <button
+                  type="button"
+                  onClick={() => setEditingDoctor(true)}
+                  style={{
+                    padding: "7px 16px",
+                    borderRadius: "9999px",
+                    border: "1px solid #5b46d9",
+                    backgroundColor: "#eeecfb",
+                    color: "#5b46d9",
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Edit
+                </button>
+              </div>
               {doctorPhotoUrl && (
                 <img
                   src={doctorPhotoUrl}
@@ -999,94 +1025,174 @@ export default function AdminPage() {
                   style={{ width: "96px", height: "96px", objectFit: "cover", borderRadius: "12px" }}
                 />
               )}
-              <input
-                style={LIGHT_INPUT}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setDoctorPhotoFile(e.target.files?.[0] || null)}
-              />
-            </label>
-            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-              <span>Doctor Biography (Dr. Jarugumalli Mahendra, BDS, RIMS)</span>
-              <textarea
-                style={LIGHT_INPUT}
-                rows={4}
-                placeholder="Enter verified biography for Dr. Jarugumalli Mahendra..."
-                value={doctorBio}
-                onChange={(e) => setDoctorBio(e.target.value)}
-              />
-            </label>
-            <button
-              type="submit"
-              style={{
-                padding: "10px 18px",
-                borderRadius: "9999px",
-                border: 0,
-                backgroundColor: "#0d5c63",
-                color: "#ffffff",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Save Doctor Profile
-            </button>
-          </form>
+              <div style={{ fontSize: "14px", color: "#475569", lineHeight: 1.6 }}>
+                {doctorBio || "No biography added yet. Click Edit to add details."}
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={saveSettings} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "600px" }}>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Doctor Photo (Dr. Jarugumalli Mahendra)</span>
+                {doctorPhotoUrl && (
+                  <img
+                    src={doctorPhotoUrl}
+                    alt="Dr. Jarugumalli Mahendra"
+                    style={{ width: "96px", height: "96px", objectFit: "cover", borderRadius: "12px" }}
+                  />
+                )}
+                <input
+                  style={LIGHT_INPUT}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setDoctorPhotoFile(e.target.files?.[0] || null)}
+                />
+              </label>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Doctor Biography (Dr. Jarugumalli Mahendra, BDS, RIMS)</span>
+                <textarea
+                  style={LIGHT_INPUT}
+                  rows={4}
+                  placeholder="Enter verified biography for Dr. Jarugumalli Mahendra..."
+                  value={doctorBio}
+                  onChange={(e) => setDoctorBio(e.target.value)}
+                />
+              </label>
+              <div className="span2" style={{ display: "flex", gap: "10px" }}>
+                <button
+                  type="submit"
+                  style={{
+                    padding: "10px 18px",
+                    borderRadius: "9999px",
+                    border: 0,
+                    backgroundColor: "#5b46d9",
+                    color: "#ffffff",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Save Doctor Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingDoctor(false)}
+                  style={{
+                    padding: "10px 18px",
+                    borderRadius: "9999px",
+                    border: "1px solid #cbd5e1",
+                    backgroundColor: "#ffffff",
+                    color: "#475569",
+                    fontWeight: 500,
+                    cursor: "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )
         )}
 
         {tab === "Clinic Settings" && (
-          <form onSubmit={saveSettings} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "600px" }}>
-            <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-              <span>Phone 1</span>
-              <input
-                style={LIGHT_INPUT}
-                placeholder="+91 81213 29450"
-                value={clinicPhone1}
-                onChange={(e) => setClinicPhone1(e.target.value)}
-              />
-            </label>
-            <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-              <span>Phone 2</span>
-              <input
-                style={LIGHT_INPUT}
-                placeholder="+91 63000 69849"
-                value={clinicPhone2}
-                onChange={(e) => setClinicPhone2(e.target.value)}
-              />
-            </label>
-            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-              <span>Working Hours</span>
-              <input
-                style={LIGHT_INPUT}
-                placeholder="Daily, 9:00 AM–9:00 PM"
-                value={clinicHours}
-                onChange={(e) => setClinicHours(e.target.value)}
-              />
-            </label>
-            <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-              <span>Clinic Address</span>
-              <textarea
-                style={LIGHT_INPUT}
-                rows={2}
-                placeholder="Reddy Colony / opposite Bus Stand, LBS Road, Pileru..."
-                value={clinicAddress}
-                onChange={(e) => setClinicAddress(e.target.value)}
-              />
-            </label>
-            <button
-              type="submit"
-              style={{
-                padding: "10px 18px",
-                borderRadius: "9999px",
-                border: 0,
-                backgroundColor: "#0d5c63",
-                color: "#ffffff",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Save Clinic Settings
-            </button>
-          </form>
+          !editingSettings ? (
+            <div style={{ ...CARD_STYLE, maxWidth: "600px", display: "grid", gap: "14px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <strong style={{ fontSize: "16px" }}>Clinic Contact &amp; Hours</strong>
+                <button
+                  type="button"
+                  onClick={() => setEditingSettings(true)}
+                  style={{
+                    padding: "7px 16px",
+                    borderRadius: "9999px",
+                    border: "1px solid #5b46d9",
+                    backgroundColor: "#eeecfb",
+                    color: "#5b46d9",
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Edit
+                </button>
+              </div>
+              <div style={{ display: "grid", gap: "8px", fontSize: "14px", color: "#334155" }}>
+                <div><strong>Phone 1:</strong> {clinicPhone1}</div>
+                <div><strong>Phone 2:</strong> {clinicPhone2}</div>
+                <div><strong>Working Hours:</strong> {clinicHours}</div>
+                <div><strong>Address:</strong> {clinicAddress}</div>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={saveSettings} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "600px" }}>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Phone 1</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="+91 81213 29450"
+                  value={clinicPhone1}
+                  onChange={(e) => setClinicPhone1(e.target.value)}
+                />
+              </label>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Phone 2</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="+91 63000 69849"
+                  value={clinicPhone2}
+                  onChange={(e) => setClinicPhone2(e.target.value)}
+                />
+              </label>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Working Hours</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="Daily, 9:00 AM–9:00 PM"
+                  value={clinicHours}
+                  onChange={(e) => setClinicHours(e.target.value)}
+                />
+              </label>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Clinic Address</span>
+                <textarea
+                  style={LIGHT_INPUT}
+                  rows={2}
+                  placeholder="Reddy Colony / opposite Bus Stand, LBS Road, Pileru..."
+                  value={clinicAddress}
+                  onChange={(e) => setClinicAddress(e.target.value)}
+                />
+              </label>
+              <div className="span2" style={{ display: "flex", gap: "10px" }}>
+                <button
+                  type="submit"
+                  style={{
+                    padding: "10px 18px",
+                    borderRadius: "9999px",
+                    border: 0,
+                    backgroundColor: "#5b46d9",
+                    color: "#ffffff",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  Save Clinic Settings
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingSettings(false)}
+                  style={{
+                    padding: "10px 18px",
+                    borderRadius: "9999px",
+                    border: "1px solid #cbd5e1",
+                    backgroundColor: "#ffffff",
+                    color: "#475569",
+                    fontWeight: 500,
+                    cursor: "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )
         )}
       </main>
     </div>
