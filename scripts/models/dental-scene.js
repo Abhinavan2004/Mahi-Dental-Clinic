@@ -1307,7 +1307,7 @@ if (
           if (family)
             for (const t of arch.userData.teeth.values())
               if (toothType(t.digit) === family)
-                shade(t.tooth, /Crown/, C(0xab9edc), 0.75);
+                shade(t.tooth, /Crown/, C(0x9082c3), 0.75);
           showConcern(arch, id);
         }
         this.framing = 7.9;
