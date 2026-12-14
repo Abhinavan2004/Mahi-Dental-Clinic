@@ -21,7 +21,6 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
-  Stethoscope,
   UserRound,
   X,
 } from "lucide-react";
@@ -32,6 +31,7 @@ import Hero from "./Hero";
 import Dialog from "./Dialog";
 const Atlas = dynamic(() => import("./Atlas"));
 const Theatre = dynamic(() => import("./Theatre"));
+const About = dynamic(() => import("./About"));
 const Smile = dynamic(() => import("./Smile"));
 const Assistant = dynamic(() => import("./Assistant"));
 import { AppointmentForm } from "./care/AppointmentForm";
@@ -50,6 +50,7 @@ const routes: Record<string, string> = {
   library: "3D treatment theatre",
   assistant: "MAHI AI",
   clinic: "Clinic information",
+  about: "About Mahi Dental Care",
 };
 import { Navbar } from "./studio/Navbar";
 import { Footer } from "./studio/Footer";
@@ -105,10 +106,6 @@ export default function Studio() {
       base === "procedure"
         ? selected?.title || "Treatment library"
         : routes[base];
-  const clinicLinks = (s: string) => {
-    tab(s);
-    go("clinic");
-  };
   const term = filter.trim().toLowerCase();
   const filtered = categories
     .filter((g) => category === "All" || category === g.name)
@@ -251,29 +248,6 @@ export default function Studio() {
             })}
           </div>
         </section>
-        <section id="clinic-section" className="clinic-section">
-          <div className="wrap clinic-inner">
-            <div>
-              <div className="eyebrow lavender">
-                <Stethoscope size={16} /> OUR CLINIC
-              </div>
-              <h2>
-                MAHIDENTAL CARE<span>.</span>
-              </h2>
-              <p>Transforming Smiles. Transforming Lives.</p>
-            </div>
-            <div className="clinic-links">
-              {Object.entries(sections)
-                .filter(([k]) => k !== "pricing")
-                .map(([k, n]) => (
-                  <button key={k} onClick={() => clinicLinks(k)}>
-                    {n}
-                    <ChevronRight size={13} />
-                  </button>
-                ))}
-            </div>
-          </div>
-        </section>
       </main>
       <Footer go={go} />
       {!title && (
@@ -290,6 +264,7 @@ export default function Studio() {
           title={title}
           close={close}
           wide={[
+            "about",
             "procedure",
             "explorer",
             "problems",
@@ -370,6 +345,7 @@ export default function Studio() {
               go={go}
             />
           )}
+          {base === "about" && <About />}
           {(base === "explorer" || base === "problems") && (
             <Atlas
               target={route.split("/")[1]}

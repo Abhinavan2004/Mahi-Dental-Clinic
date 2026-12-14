@@ -615,20 +615,17 @@ a {
   letter-spacing: 1.5px;
   color: #6c5bb3;
 }
-.section-head h2,
-.clinic-inner h2 {
+.section-head h2 {
   font-weight: 500;
   font-size: clamp(31px, 2.8vw, 46px);
   letter-spacing: -0.056em;
   line-height: 1.12;
   margin-top: 10px;
 }
-.section-head h2 span,
-.clinic-inner h2 span {
+.section-head h2 span {
   color: #9687d4;
 }
-.section-head p,
-.clinic-inner p {
+.section-head p {
   margin-top: 8px;
   color: #686879;
   font-size: 15px;
@@ -768,29 +765,6 @@ a {
 }
 .tool-grid > button:hover {
   background: #f0eefa;
-}
-.clinic-section {
-  background: #ececf5;
-  padding: 42px 0;
-}
-.clinic-inner {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 40px;
-}
-.clinic-links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 20px;
-}
-.clinic-links button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: left;
-  border-bottom: 1px solid #d6d6e4;
-  padding: 9px 0;
-  font-size: 14px;
 }
 footer {
   background: #151629;
@@ -2205,8 +2179,7 @@ fieldset {
     flex-wrap: wrap;
     gap: 13px;
   }
-  .section-head h2,
-  .clinic-inner h2 {
+  .section-head h2 {
     font-size: 33px;
   }
   .treatment-cards {
@@ -2215,10 +2188,7 @@ fieldset {
   .tool-grid {
     grid-template-columns: 1fr;
   }
-  .clinic-inner {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
+
   .split {
     grid-template-columns: 1fr;
   }
@@ -2311,9 +2281,6 @@ fieldset {
     font-size: 8px;
     left: 7px;
     top: 7px;
-  }
-  .clinic-links {
-    grid-template-columns: 1fr;
   }
   .detail-grid,
   .form-grid {
@@ -2494,4 +2461,319 @@ fieldset {
 .answer-card.urgent {
   background: #fff0e5;
   color: #8c4015;
+}
+
+.about-content {
+  display: grid;
+  gap: 30px;
+}
+.about-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 25px;
+  align-items: center;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid #e2def1;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 90% 15%, #d7e8e8 0, transparent 38%),
+    linear-gradient(135deg, #f1edfc, #f8f8fc 70%);
+}
+.about-eyebrow {
+  color: #7060aa;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.about-overview h3 {
+  margin: 8px 0 5px;
+  color: #252239;
+  font-size: clamp(27px, 3.4vw, 39px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.modal-body .about-hospital-type {
+  margin: 0 0 16px;
+  color: #514a6b;
+  font-weight: 600;
+}
+.modal-body .about-copy-placeholder {
+  display: grid;
+  gap: 5px;
+  max-width: 62ch;
+  margin: 0;
+  color: #616074;
+}
+.about-copy-placeholder strong {
+  color: #7a7098;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.about-facts {
+  display: grid;
+  gap: 9px;
+}
+.about-facts article {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #e2dfed;
+  border-radius: 12px;
+  background: #ffffffc9;
+}
+.about-facts article > span {
+  color: #767388;
+  font-size: 12px;
+}
+.about-facts strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #302944;
+  font-size: 14px;
+}
+.about-section {
+  display: grid;
+  gap: 14px;
+}
+.about-section-heading h3 {
+  margin: 4px 0;
+  color: #29263d;
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.modal-body .about-section-heading p {
+  margin: 4px 0 0;
+  color: #747184;
+  font-size: 13px;
+}
+.about-doctor-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.75fr) minmax(0, 1.25fr);
+  gap: 14px;
+}
+.about-doctor-card,
+.about-quote,
+.about-technology-card,
+.about-review-card {
+  border: 1px solid #e1deea;
+  border-radius: 16px;
+  background: #fff;
+}
+.about-doctor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 17px;
+}
+.about-doctor-portrait {
+  display: grid;
+  width: 100%;
+  min-height: 170px;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 30%, #fff8 0 18%, transparent 19%),
+    linear-gradient(140deg, #d9e7e7, #d8d1ee 58%, #b8c8d6);
+  color: #514879;
+}
+.about-doctor-portrait span,
+.about-placeholder-label {
+  color: #766b98;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.about-doctor-card h4 {
+  margin: 13px 0 2px;
+  color: #302944;
+  font-size: 17px;
+}
+.modal-body .about-doctor-card p {
+  margin: 0 0 3px;
+  font-size: 13px;
+}
+.about-doctor-card > strong {
+  color: #61548e;
+  font-size: 13px;
+}
+.about-quote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(20px, 3vw, 34px);
+  background: linear-gradient(145deg, #f5f2fc, #fff);
+  color: #7868aa;
+}
+.about-quote p {
+  color: #403a56 !important;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.4 !important;
+}
+.about-quote cite {
+  color: #777184;
+  font-size: 13px;
+  font-style: normal;
+}
+.about-technology-grid,
+.about-review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.about-technology-card {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+}
+.about-technology-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f0edfa;
+  color: #655695;
+}
+.about-technology-card h4 {
+  margin: 2px 0 0;
+  color: #302944;
+  font-size: 14px;
+}
+.modal-body .about-technology-card p {
+  margin: 0;
+  font-size: 13px;
+}
+.about-gallery {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e1deea;
+  border-radius: 17px;
+  background: #fff;
+}
+.about-gallery-art {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  color: #fff;
+  text-align: center;
+}
+.about-art-hospital {
+  background:
+    radial-gradient(circle at 25% 25%, #fff5 0 2px, transparent 3px),
+    linear-gradient(135deg, #6d849a, #a4c1c0 52%, #d4d0e7);
+  background-size: 26px 26px, cover;
+}
+.about-art-technology {
+  background:
+    radial-gradient(ellipse at 70% 22%, #d7f0ef88, transparent 35%),
+    linear-gradient(130deg, #514b72, #778ba6 58%, #b4c9d1);
+}
+.about-art-care {
+  background:
+    radial-gradient(circle at 50% 30%, #f5edff88, transparent 36%),
+    linear-gradient(135deg, #8b779f, #a5bcbc 55%, #cbd9dc);
+}
+.about-gallery-art > span {
+  padding: 6px 9px;
+  border: 1px solid #ffffff80;
+  border-radius: 999px;
+  background: #24213b30;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.about-gallery-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.about-gallery-caption h4 {
+  margin: 0;
+  color: #302944;
+  font-size: 16px;
+}
+.modal-body .about-gallery-caption p {
+  margin: 3px 0;
+  font-size: 13px;
+}
+.about-gallery-caption > div:first-child > span {
+  color: #716b83;
+  font-size: 12px;
+}
+.about-gallery-controls {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.about-gallery-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+.about-gallery-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  background: #d3cede;
+}
+.about-gallery-dots button.active {
+  width: 22px;
+  border-radius: 9px;
+  background: #7564ad;
+}
+.about-review-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+.about-rating-placeholder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  color: #ad8d48;
+}
+.about-rating-placeholder > span {
+  margin-left: 5px;
+  color: #777184;
+  font-size: 11px;
+}
+.modal-body .about-review-card p {
+  margin: 0;
+  color: #49455b;
+  font-size: 14px;
+}
+.about-review-card > strong {
+  color: #302944;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .about-overview,
+  .about-doctor-layout {
+    grid-template-columns: 1fr;
+  }
+  .about-technology-grid,
+  .about-review-grid {
+    grid-template-columns: 1fr;
+  }
+  .about-gallery-art {
+    min-height: 210px;
+  }
 }
