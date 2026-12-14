@@ -1,7 +1,11 @@
 "use client";
 import { useState } from "react";
-import { CalendarDays, CheckCircle2, MessageCircle } from "lucide-react";
-import { buildWhatsAppUrl } from "@/lib/clinicInfo";
+import { CalendarDays } from "lucide-react";
+import {
+  buildWhatsAppUrl,
+  getClinicDateTime,
+  isValidAppointmentDateTime,
+} from "@/lib/clinicInfo";
 import { treatments } from "@/lib/careTypes";
 
 export function AppointmentForm() {
@@ -13,15 +17,18 @@ export function AppointmentForm() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [submittedUrl, setSubmittedUrl] = useState("");
+  const clinicNow = getClinicDateTime();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setBusy(true);
 
-    // Open tab synchronously on user click so browsers don't block it after await
-    const waWindow = window.open("about:blank", "_blank", "noopener,noreferrer");
+    if (!isValidAppointmentDateTime(preferredDate, preferredTime)) {
+      setError("Choose today or a later date, and a future time for today.");
+      setBusy(false);
+      return;
+    }
 
     try {
       const res = await fetch("/api/appointments", {
@@ -38,70 +45,24 @@ export function AppointmentForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        waWindow?.close();
         setError(data.error || "Could not submit appointment request.");
-        setBusy(false);
         return;
       }
 
       const waUrl = buildWhatsAppUrl({
         patientName,
+        whatsappNumber,
         serviceName,
         preferredDate,
         preferredTime,
         message,
       });
-      setSubmittedUrl(waUrl);
-      if (waWindow) {
-        waWindow.location.href = waUrl;
-      } else {
-        window.open(waUrl, "_blank", "noopener,noreferrer");
-      }
+      window.location.assign(waUrl);
     } catch {
-      waWindow?.close();
       setError("Network error. Please try again.");
     } finally {
       setBusy(false);
     }
-  }
-
-  if (submittedUrl) {
-    return (
-      <div className="modal-body" style={{ display: "grid", gap: "16px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", color: "#25D366" }}>
-          <CheckCircle2 size={22} />
-          <strong>Appointment request saved</strong>
-        </div>
-        <p className="fine">
-          Your request has been saved. If WhatsApp did not open automatically, click below to send
-          your prefilled details to Mahi Dental Care.
-        </p>
-        <a
-          href={submittedUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn book"
-          style={{ justifyContent: "center" }}
-        >
-          <MessageCircle size={16} />
-          Open WhatsApp to Send
-        </a>
-        <button
-          type="button"
-          className="portal-link"
-          onClick={() => {
-            setSubmittedUrl("");
-            setPatientName("");
-            setWhatsappNumber("");
-            setPreferredDate("");
-            setPreferredTime("");
-            setMessage("");
-          }}
-        >
-          Submit another request
-        </button>
-      </div>
-    );
   }
 
   return (
@@ -118,14 +79,24 @@ export function AppointmentForm() {
         />
       </label>
       <label>
-        WhatsApp number *
-        <input
-          type="tel"
-          required
-          value={whatsappNumber}
-          onChange={(e) => setWhatsappNumber(e.target.value)}
-          placeholder="+91 98765 43210"
-        />
+        WhatsApp number (+91) *
+        <div className="phone-number">
+          <span aria-hidden="true">+91</span>
+          <input
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            required
+            minLength={10}
+            maxLength={10}
+            pattern="[0-9]{10}"
+            value={whatsappNumber}
+            onChange={(e) =>
+              setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 10))
+            }
+            placeholder="9876543210"
+          />
+        </div>
       </label>
       <label className="span2">
         Treatment / service *
@@ -146,6 +117,7 @@ export function AppointmentForm() {
         <input
           type="date"
           required
+          min={clinicNow.date}
           value={preferredDate}
           onChange={(e) => setPreferredDate(e.target.value)}
         />
@@ -155,6 +127,9 @@ export function AppointmentForm() {
         <input
           type="time"
           required
+          min={
+            preferredDate === clinicNow.date ? clinicNow.minTime : undefined
+          }
           value={preferredTime}
           onChange={(e) => setPreferredTime(e.target.value)}
         />
@@ -174,9 +149,13 @@ export function AppointmentForm() {
           {error}
         </p>
       )}
-      <button type="submit" className="btn book span2" disabled={busy}>
+      <button
+        type="submit"
+        className="btn book appointment-submit span2"
+        disabled={busy}
+      >
         <CalendarDays size={16} />
-        {busy ? "Saving request..." : "Request Appointment"}
+        {busy ? "Saving and opening WhatsApp..." : "Request Appointment"}
       </button>
     </form>
   );

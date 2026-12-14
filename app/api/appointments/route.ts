@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb, verifyAdminRequest } from "@/lib/firebase/admin";
+import { isValidAppointmentDateTime } from "@/lib/clinicInfo";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -44,20 +45,24 @@ export async function POST(req: NextRequest) {
   }
 
   const patientName = String(body.patientName || "").trim();
-  const whatsappNumber = String(body.whatsappNumber || "").replace(/\s+/g, "");
+  const whatsappNumber = String(body.whatsappNumber || "").trim();
   const serviceId = String(body.serviceId || "").trim();
   const serviceName = String(body.serviceName || "").trim();
   const preferredDate = String(body.preferredDate || "").trim();
   const preferredTime = String(body.preferredTime || "").trim();
   const message = String(body.message || "").trim().slice(0, 500);
 
+  if (!/^\d{10}$/.test(whatsappNumber)) {
+    return NextResponse.json(
+      { error: "Enter exactly 10 digits for your WhatsApp number." },
+      { status: 400, headers: NO_STORE },
+    );
+  }
+
   if (
     !patientName ||
     patientName.length > 100 ||
-    !/^\+?\d{10,15}$/.test(whatsappNumber) ||
-    !serviceName ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) ||
-    !/^\d{2}:\d{2}$/.test(preferredTime)
+    !serviceName
   ) {
     return NextResponse.json(
       { error: "Please fill all required appointment fields" },
@@ -65,10 +70,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (!isValidAppointmentDateTime(preferredDate, preferredTime)) {
+    return NextResponse.json(
+      { error: "Choose today or a later date, and a future time for today." },
+      { status: 400, headers: NO_STORE },
+    );
+  }
+
   try {
     const docRef = await getAdminDb().collection("appointments").add({
       patientName,
-      whatsappNumber,
+      whatsappNumber: `+91${whatsappNumber}`,
       serviceId,
       serviceName,
       preferredDate,
