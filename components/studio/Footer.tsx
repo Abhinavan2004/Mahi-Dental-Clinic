@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { MapPin, Phone } from "lucide-react";
+import { CalendarDays, MapPin, Phone } from "lucide-react";
 import { CLINIC_INFO, buildTelUrl, buildWhatsAppUrl } from "@/lib/clinicInfo";
 import { Logo } from "./Navbar";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -68,29 +68,6 @@ export function Footer({ go }: { go: (id: string) => void }) {
               {CLINIC_INFO.doctor.name} ({CLINIC_INFO.doctor.qualification}) ·{" "}
               {CLINIC_INFO.doctor.designation}
             </p>
-            <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
-              <a
-                href={buildWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Chat on WhatsApp"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "10px 16px",
-                  borderRadius: "10px",
-                  backgroundColor: "#25D366",
-                  color: "#ffffff",
-                  fontWeight: 600,
-                  fontSize: "13px",
-                  textDecoration: "none",
-                }}
-              >
-                <WhatsAppIcon size={16} />
-                <span>WhatsApp</span>
-              </a>
-            </div>
           </div>
 
           {/* Column 2: Quick Links */}
@@ -102,22 +79,6 @@ export function Footer({ go }: { go: (id: string) => void }) {
                   {label}
                 </a>
               ))}
-              <button
-                type="button"
-                onClick={() => go("book")}
-                style={{
-                  textAlign: "left",
-                  background: "none",
-                  border: 0,
-                  padding: 0,
-                  color: "inherit",
-                  cursor: "pointer",
-                  font: "inherit",
-                  opacity: 0.9,
-                }}
-              >
-                Book Appointment
-              </button>
             </div>
           </div>
 
@@ -178,6 +139,26 @@ export function Footer({ go }: { go: (id: string) => void }) {
               <WhatsAppIcon size={16} />
               WhatsApp Appointment Desk
             </a>
+            <button
+              type="button"
+              onClick={() => go("book")}
+              style={{
+                display: "inline-flex",
+                gap: "10px",
+                alignItems: "center",
+                color: "#25D366",
+                font: "inherit",
+                fontWeight: 600,
+                background: "none",
+                border: 0,
+                padding: 0,
+                marginLeft: 0,
+                cursor: "pointer",
+              }}
+            >
+              <CalendarDays size={16} />
+              Book Appointment
+            </button>
           </div>
         </div>
 
