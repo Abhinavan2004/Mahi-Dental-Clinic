@@ -7,7 +7,6 @@ import {
   AudioLines,
   BookOpen,
   Box,
-  CalendarDays,
   ChevronDown,
   ChevronRight,
   CirclePlay,
@@ -491,10 +490,6 @@ export default function Studio() {
                     {sections[clinicTab].toLowerCase()}.
                   </p>
                 )}
-              <button className="btn secondary" onClick={() => go("book")}>
-                <CalendarDays size={16} />
-                Appointment booking
-              </button>
             </div>
           )}
         </Dialog>

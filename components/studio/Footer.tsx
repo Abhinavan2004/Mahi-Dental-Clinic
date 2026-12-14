@@ -132,7 +132,7 @@ export function Footer({ go }: { go: (id: string) => void }) {
                 display: "inline-flex",
                 gap: "10px",
                 alignItems: "center",
-                color: "#25D366",
+                color: "#a5b4fc",
                 fontWeight: 600,
               }}
             >
