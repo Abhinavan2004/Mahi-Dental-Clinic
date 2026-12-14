@@ -98,6 +98,11 @@ export default function Studio() {
   };
   const base = route.split("/")[0],
     selected = clinical.procedures.find((p) => p.id === route.split("/")[1]),
+    categoryScope = categories.find(
+      ({ name, guides }) =>
+        encodeURIComponent(name) === route.split("/")[2] &&
+        guides.some((guide) => guide.id === selected?.id),
+    )?.name,
     title =
       base === "procedure"
         ? selected?.title || "Treatment library"
@@ -189,7 +194,14 @@ export default function Studio() {
               {categories.map(({ name, guides }) => (
                 <button
                   key={name}
-                  onClick={() => go("procedure/" + guides[0].id)}
+                  onClick={() =>
+                    go(
+                      "procedure/" +
+                        guides[0].id +
+                        "/" +
+                        encodeURIComponent(name),
+                    )
+                  }
                 >
                   {name}
                   <ChevronRight size={14} />
@@ -320,7 +332,15 @@ export default function Studio() {
                     {guides.map((t) => (
                       <button
                         key={t.id}
-                        onClick={() => go("procedure/" + t.id)}
+                        onClick={() =>
+                          go(
+                            "procedure/" +
+                              t.id +
+                              (category === "All"
+                                ? ""
+                                : "/" + encodeURIComponent(name)),
+                          )
+                        }
                       >
                         <CirclePlay size={16} />
                         {t.title}
@@ -346,7 +366,12 @@ export default function Studio() {
             </div>
           )}
           {base === "procedure" && selected && (
-            <Theatre key={selected.id} procedure={selected} go={go} />
+            <Theatre
+              key={selected.id}
+              procedure={selected}
+              category={categoryScope}
+              go={go}
+            />
           )}
           {(base === "explorer" || base === "problems") && (
             <Atlas

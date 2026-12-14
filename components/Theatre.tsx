@@ -15,9 +15,11 @@ import { db } from "@/lib/clinic";
 import Scene from "./DentalScene";
 export default function Theatre({
   procedure: p,
+  category,
   go,
 }: {
   procedure: (typeof data.procedures)[number];
+  category?: string;
   go: (s: string) => void;
 }) {
   const [pos, set] = useState(0),
@@ -54,6 +56,9 @@ export default function Theatre({
   }
   const [variant, selectVariant] = useState(p.id);
   const stage = Math.min(2, Math.floor(pos * 3));
+  const guideCategories = category
+    ? categories.filter((g) => g.name === category)
+    : categories;
   return (
     <div className="modal-body">
       <nav className="theatre-nav" aria-label="Browse treatment theatre">
@@ -64,9 +69,15 @@ export default function Theatre({
         <select
           aria-label="Select a 3D guide"
           value={p.id}
-          onChange={(e) => go("procedure/" + e.target.value)}
+          onChange={(e) =>
+            go(
+              "procedure/" +
+                e.target.value +
+                (category ? "/" + encodeURIComponent(category) : ""),
+            )
+          }
         >
-          {categories.map((g) => (
+          {guideCategories.map((g) => (
             <optgroup key={g.name} label={g.name}>
               {g.guides.map((t) => (
                 <option key={t.id} value={t.id}>
