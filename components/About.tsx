@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Building2,
   ChevronLeft,
@@ -46,6 +46,20 @@ const technologyPlaceholders = [
 const reviewPlaceholders = ["01", "02", "03"];
 
 export default function About() {
+  const [doctorPhotoUrl, setDoctorPhotoUrl] = useState("");
+  const [doctorBio, setDoctorBio] = useState("");
+
+  useEffect(() => {
+    fetch("/api/clinic-data")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const s = data?.settings;
+        if (!s) return;
+        if (s.doctorPhotoUrl) setDoctorPhotoUrl(s.doctorPhotoUrl);
+        if (s.doctorBio) setDoctorBio(s.doctorBio);
+      })
+      .catch(() => {});
+  }, []);
   const [activeSlide, setActiveSlide] = useState(0);
   const slide = gallerySlides[activeSlide];
   const SlideIcon = slide.icon;
@@ -102,10 +116,20 @@ export default function About() {
             <div
               className="about-doctor-portrait"
               role="img"
-              aria-label="Illustrated doctor portrait placeholder"
+              aria-label={doctorPhotoUrl ? CLINIC_INFO.doctor.name : "Illustrated doctor portrait placeholder"}
             >
-              <UserRound size={64} strokeWidth={1.2} />
-              <span>DOCTOR PHOTO PLACEHOLDER</span>
+              {doctorPhotoUrl ? (
+                <img
+                  src={doctorPhotoUrl}
+                  alt={CLINIC_INFO.doctor.name}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }}
+                />
+              ) : (
+                <>
+                  <UserRound size={64} strokeWidth={1.2} />
+                  <span>DOCTOR PHOTO PLACEHOLDER</span>
+                </>
+              )}
             </div>
             <h4>{CLINIC_INFO.doctor.name}</h4>
             <p>{CLINIC_INFO.doctor.qualification}</p>
@@ -113,14 +137,23 @@ export default function About() {
           </article>
           <blockquote className="about-quote">
             <Quote size={25} aria-hidden="true" />
-            <span className="about-placeholder-label">
-              Doctor&apos;s quote placeholder
-            </span>
-            <p>
-              “Lorem ipsum dolor sit amet, consectetur adipiscing elit. Replace
-              this sample with an approved statement from the doctor.”
-            </p>
-            <cite>Placeholder — not an actual statement</cite>
+            {doctorBio ? (
+              <>
+                <p>{doctorBio}</p>
+                <cite>{CLINIC_INFO.doctor.name}</cite>
+              </>
+            ) : (
+              <>
+                <span className="about-placeholder-label">
+                  Doctor&apos;s quote placeholder
+                </span>
+                <p>
+                  “Lorem ipsum dolor sit amet, consectetur adipiscing elit. Replace
+                  this sample with an approved statement from the doctor.”
+                </p>
+                <cite>Placeholder — not an actual statement</cite>
+              </>
+            )}
           </blockquote>
         </div>
       </section>

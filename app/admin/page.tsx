@@ -15,6 +15,7 @@ import {
 import {
   browserSessionPersistence,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
@@ -93,6 +94,7 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [resetMsg, setResetMsg] = useState("");
   const [tab, setTab] = useState<Tab>("Appointments");
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -206,12 +208,28 @@ export default function AdminPage() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError("");
+    setResetMsg("");
     try {
       const auth = getFirebaseAuth();
       await setPersistence(auth, browserSessionPersistence);
       await signInWithEmailAndPassword(auth, email, password);
     } catch {
       setAuthError("Invalid admin credentials.");
+    }
+  }
+
+  async function handleForgotPassword() {
+    setAuthError("");
+    setResetMsg("");
+    if (!email.trim()) {
+      setAuthError("Enter your admin email first.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(getFirebaseAuth(), email.trim());
+      setResetMsg("If that email is registered, a password reset link has been sent.");
+    } catch {
+      setAuthError("Could not send reset email. Please try again.");
     }
   }
 
@@ -504,6 +522,26 @@ export default function AdminPage() {
                 </button>
               </div>
             </label>
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              style={{
+                background: "none",
+                border: 0,
+                color: "#818cf8",
+                fontSize: "13px",
+                textAlign: "right",
+                cursor: "pointer",
+                padding: 0,
+              }}
+            >
+              Forgot password?
+            </button>
+            {resetMsg && (
+              <p style={{ margin: 0, color: "#34d399", fontSize: "13px", textAlign: "center" }}>
+                {resetMsg}
+              </p>
+            )}
             {authError && (
               <p style={{ margin: 0, color: "#f87171", fontSize: "13px", textAlign: "center" }}>
                 {authError}
