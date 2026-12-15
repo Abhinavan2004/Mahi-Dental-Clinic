@@ -18,10 +18,11 @@ export async function GET() {
       },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    console.error("Failed to load clinic data", error);
     return NextResponse.json(
-      { settings: null, services: [], gallery: [] },
-      { headers: { "Cache-Control": "no-store" } },
+      { error: "Failed to load clinic data" },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 }
