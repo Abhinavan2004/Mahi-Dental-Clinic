@@ -61,6 +61,8 @@ export default function Studio() {
     [filter, setFilter] = useState(""),
     [category, choose] = useState("All"),
     [entries, load] = useState<Entry[]>([]),
+    [doctorPhotoUrl, setDoctorPhotoUrl] = useState(""),
+    [doctorPhotoError, setDoctorPhotoError] = useState(false),
     [clinicTab, tab] = useState("about");
   const go = (id: string) => {
     location.hash = id;
@@ -84,6 +86,23 @@ export default function Studio() {
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  useEffect(() => {
+    fetch("/api/clinic-data")
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Clinic data request failed (${response.status})`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        const photoUrl = data?.settings?.doctorPhotoUrl;
+        if (typeof photoUrl === "string") setDoctorPhotoUrl(photoUrl);
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load doctor photo", error);
+        setDoctorPhotoError(true);
+      });
   }, []);
   useEffect(() => {
     if (db)
@@ -257,13 +276,27 @@ export default function Studio() {
       >
         <div className="wrap doctor-spotlight-inner">
           <div className="doctor-spotlight-profile">
-            <div
-              className="doctor-spotlight-portrait"
-              role="img"
-              aria-label="Doctor photo placeholder"
-            >
-              <UserRound size={76} strokeWidth={1.1} aria-hidden="true" />
-              <span>DOCTOR PHOTO PLACEHOLDER</span>
+            <div className="doctor-spotlight-portrait">
+              {doctorPhotoUrl ? (
+                <img src={doctorPhotoUrl} alt={CLINIC_INFO.doctor.name} />
+              ) : (
+                <div
+                  className="doctor-spotlight-photo-placeholder"
+                  role="img"
+                  aria-label={
+                    doctorPhotoError
+                      ? "Doctor photo could not be loaded"
+                      : "Doctor photo placeholder"
+                  }
+                >
+                  <UserRound size={76} strokeWidth={1.1} aria-hidden="true" />
+                  <span>
+                    {doctorPhotoError
+                      ? "DOCTOR PHOTO UNAVAILABLE"
+                      : "DOCTOR PHOTO PLACEHOLDER"}
+                  </span>
+                </div>
+              )}
             </div>
             <div className="doctor-spotlight-details">
               <span className="doctor-spotlight-label">MEET YOUR DOCTOR</span>
