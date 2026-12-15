@@ -11,31 +11,34 @@ import {
   ScanLine,
   ShieldCheck,
   Star,
-  Stethoscope,
   UserRound,
 } from "lucide-react";
 import { CLINIC_INFO } from "@/lib/clinicInfo";
 
-const gallerySlides = [
-  {
-    title: "Hospital spaces",
-    description: "Replace this illustration with an approved hospital photo.",
-    icon: Building2,
-    theme: "about-art-hospital",
-  },
-  {
-    title: "Dental technology",
-    description: "Replace this illustration with an approved equipment photo.",
-    icon: ScanLine,
-    theme: "about-art-technology",
-  },
-  {
-    title: "Care environment",
-    description: "Replace this illustration with an approved clinic photo.",
-    icon: Stethoscope,
-    theme: "about-art-care",
-  },
-];
+type ClinicGalleryImage = {
+  id: string;
+  title: string;
+  imageUrl: string;
+  category?: string;
+  altText?: string;
+  sortOrder?: number;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isClinicGalleryImage(value: unknown): value is ClinicGalleryImage {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.title === "string" &&
+    typeof value.imageUrl === "string" &&
+    (value.category === undefined || typeof value.category === "string") &&
+    (value.altText === undefined || typeof value.altText === "string") &&
+    (value.sortOrder === undefined || typeof value.sortOrder === "number")
+  );
+}
 
 const technologyPlaceholders = [
   { title: "Technology highlight 01", icon: ScanLine },
@@ -48,26 +51,57 @@ const reviewPlaceholders = ["01", "02", "03"];
 export default function About() {
   const [doctorPhotoUrl, setDoctorPhotoUrl] = useState("");
   const [doctorBio, setDoctorBio] = useState("");
+  const [galleryImages, setGalleryImages] = useState<ClinicGalleryImage[]>([]);
+  const [galleryError, setGalleryError] = useState(false);
+  const [failedImageIds, setFailedImageIds] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   useEffect(() => {
     fetch("/api/clinic-data")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        const s = data?.settings;
-        if (!s) return;
-        if (s.doctorPhotoUrl) setDoctorPhotoUrl(s.doctorPhotoUrl);
-        if (s.doctorBio) setDoctorBio(s.doctorBio);
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Clinic data request failed (${response.status})`);
+        }
+        return (await response.json()) as unknown;
       })
-      .catch(() => {});
+      .then((data: unknown) => {
+        if (!isRecord(data)) {
+          throw new Error("Clinic data response is invalid");
+        }
+
+        if (isRecord(data.settings)) {
+          if (typeof data.settings.doctorPhotoUrl === "string") {
+            setDoctorPhotoUrl(data.settings.doctorPhotoUrl);
+          }
+          if (typeof data.settings.doctorBio === "string") {
+            setDoctorBio(data.settings.doctorBio);
+          }
+        }
+        if (!Array.isArray(data.gallery)) {
+          throw new Error("Clinic gallery response is invalid");
+        }
+
+        const images = data.gallery.filter(isClinicGalleryImage).sort(
+          (a, b) =>
+            (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
+            a.title.localeCompare(b.title),
+        );
+        setGalleryImages(images);
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load clinic gallery", error);
+        setGalleryError(true);
+      });
   }, []);
   const [activeSlide, setActiveSlide] = useState(0);
-  const slide = gallerySlides[activeSlide];
-  const SlideIcon = slide.icon;
+  const activeImage = galleryImages[activeSlide];
 
   function moveSlide(direction: number) {
+    if (!galleryImages.length) return;
     setActiveSlide(
       (current) =>
-        (current + direction + gallerySlides.length) % gallerySlides.length,
+        (current + direction + galleryImages.length) % galleryImages.length,
     );
   }
 
@@ -189,57 +223,89 @@ export default function About() {
           <h3 id="about-gallery-title">Spaces, equipment & care</h3>
         </div>
         <div className="about-gallery">
-          <div
-            className={`about-gallery-art ${slide.theme}`}
-            role="img"
-            aria-label={`${slide.title} illustrated image placeholder`}
-          >
-            <SlideIcon size={62} strokeWidth={1.2} />
-            <span>ILLUSTRATED IMAGE PLACEHOLDER</span>
-          </div>
-          <div className="about-gallery-caption">
-            <div>
-              <h4>{slide.title}</h4>
-              <p>{slide.description}</p>
+          {activeImage && !failedImageIds.has(activeImage.id) ? (
+            <img
+              className="about-gallery-image"
+              src={activeImage.imageUrl}
+              alt={activeImage.altText || activeImage.title}
+              onError={() =>
+                setFailedImageIds((current) => new Set(current).add(activeImage.id))
+              }
+            />
+          ) : (
+            <div
+              className="about-gallery-art about-art-hospital"
+              role="img"
+              aria-label={
+                activeImage
+                  ? `${activeImage.title} image could not be loaded`
+                  : "Illustrated clinic image placeholder"
+              }
+            >
+              <Building2 size={62} strokeWidth={1.2} />
               <span>
-                Image {activeSlide + 1} of {gallerySlides.length}
+                {activeImage
+                  ? "IMAGE COULD NOT BE LOADED"
+                  : "ILLUSTRATED IMAGE PLACEHOLDER"}
               </span>
             </div>
-            <div className="about-gallery-controls">
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Previous gallery image"
-                onClick={() => moveSlide(-1)}
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Next gallery image"
-                onClick={() => moveSlide(1)}
-              >
-                <ChevronRight size={18} />
-              </button>
+          )}
+          <div className="about-gallery-caption">
+            <div>
+              <h4>{activeImage?.title || "Hospital spaces"}</h4>
+              <p>
+                {activeImage?.category ||
+                  (galleryError
+                    ? "Unable to load clinic photos. Please try again later."
+                    : "Upload Clinic, Doctor, or Treatment photos in Admin → Gallery to display them here.")}
+              </p>
+              <span>
+                {activeImage
+                  ? `Image ${activeSlide + 1} of ${galleryImages.length}`
+                  : galleryError
+                    ? "Gallery unavailable"
+                    : "No gallery images uploaded yet"}
+              </span>
             </div>
+            {galleryImages.length > 1 && (
+              <div className="about-gallery-controls">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Previous gallery image"
+                  onClick={() => moveSlide(-1)}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Next gallery image"
+                  onClick={() => moveSlide(1)}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            )}
           </div>
-          <div
-            className="about-gallery-dots"
-            role="group"
-            aria-label="Choose gallery image"
-          >
-            {gallerySlides.map((item, index) => (
-              <button
-                type="button"
-                key={item.title}
-                aria-label={`Show image ${index + 1}: ${item.title}`}
-                aria-pressed={index === activeSlide}
-                className={index === activeSlide ? "active" : ""}
-                onClick={() => setActiveSlide(index)}
-              />
-            ))}
-          </div>
+          {galleryImages.length > 1 && (
+            <div
+              className="about-gallery-dots"
+              role="group"
+              aria-label="Choose gallery image"
+            >
+              {galleryImages.map((image, index) => (
+                <button
+                  type="button"
+                  key={image.id}
+                  aria-label={`Show image ${index + 1}: ${image.title}`}
+                  aria-pressed={index === activeSlide}
+                  className={index === activeSlide ? "active" : ""}
+                  onClick={() => setActiveSlide(index)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
