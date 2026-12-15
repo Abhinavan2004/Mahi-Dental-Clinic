@@ -2764,6 +2764,111 @@ fieldset {
   font-size: 13px;
 }
 
+.doctor-spotlight {
+  padding: clamp(36px, 6vw, 78px) 0;
+  background:
+    radial-gradient(ellipse at 82% 18%, #dcd7f233, transparent 38%),
+    linear-gradient(120deg, #f7f7fb, #f0eff7 56%, #f7f7fb);
+  border-top: 1px solid #e8e6f0;
+}
+.doctor-spotlight-inner {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(28px, 7vw, 100px);
+}
+.doctor-spotlight-profile {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.doctor-spotlight-portrait {
+  display: grid;
+  width: min(100%, 290px);
+  aspect-ratio: 1 / 0.82;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  overflow: hidden;
+  border: 1px solid #d5d0e7;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 34%, #fff9 0 16%, transparent 16.5%),
+    linear-gradient(145deg, #dce8e7, #dcd6ee 58%, #bfcbd8);
+  color: #64578d;
+  box-shadow: 0 18px 40px #33304b12;
+}
+.doctor-spotlight-portrait span {
+  padding: 6px 10px;
+  border: 1px solid #ffffffa8;
+  border-radius: 999px;
+  background: #ffffff8c;
+  color: #6d6387;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.doctor-spotlight-details {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.doctor-spotlight-label {
+  color: #7162a6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.doctor-spotlight-details h2 {
+  margin: 3px 0 0;
+  color: #28263b;
+  font-size: clamp(21px, 2.4vw, 28px);
+  letter-spacing: -0.045em;
+}
+.doctor-spotlight-details p {
+  margin: 0;
+  color: #55516a;
+  font-size: 14px;
+  font-weight: 600;
+}
+.doctor-spotlight-experience {
+  margin-top: 5px;
+  padding: 6px 10px;
+  border: 1px solid #dfdbea;
+  border-radius: 999px;
+  background: #ffffffa8;
+  color: #79738a;
+  font-size: 12px;
+}
+.doctor-spotlight-quote {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  margin: 0;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid #e2dfed;
+  border-radius: 22px;
+  background: #ffffffb8;
+  box-shadow: 0 18px 45px #33304b0b;
+  color: #7868aa;
+}
+.doctor-spotlight-quote p {
+  margin: 0;
+  color: #37334c;
+  font-size: clamp(19px, 2.5vw, 29px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.5;
+}
+.doctor-spotlight-quote cite {
+  color: #716b83;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+}
+
 @media (max-width: 720px) {
   .about-overview,
   .about-doctor-layout {
@@ -2775,5 +2880,15 @@ fieldset {
   }
   .about-gallery-art {
     min-height: 210px;
+  }
+}
+
+@media (max-width: 760px) {
+  .doctor-spotlight-inner {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .doctor-spotlight-portrait {
+    width: min(100%, 250px);
   }
 }

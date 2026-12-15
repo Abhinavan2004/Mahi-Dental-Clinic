@@ -16,6 +16,7 @@ import {
   Menu,
   MessageCircle,
   Play,
+  Quote,
   ScanFace,
   ScanLine,
   Search,
@@ -27,6 +28,7 @@ import {
 import { categories } from "@/lib/treatments";
 import clinical from "@/data/clinical.json";
 import { db, Entry, sections, safeUrl } from "@/lib/clinic";
+import { CLINIC_INFO } from "@/lib/clinicInfo";
 import Hero from "./Hero";
 import Dialog from "./Dialog";
 const Atlas = dynamic(() => import("./Atlas"));
@@ -249,6 +251,40 @@ export default function Studio() {
           </div>
         </section>
       </main>
+      <section
+        className="doctor-spotlight"
+        aria-labelledby="doctor-spotlight-title"
+      >
+        <div className="wrap doctor-spotlight-inner">
+          <div className="doctor-spotlight-profile">
+            <div
+              className="doctor-spotlight-portrait"
+              role="img"
+              aria-label="Doctor photo placeholder"
+            >
+              <UserRound size={76} strokeWidth={1.1} aria-hidden="true" />
+              <span>DOCTOR PHOTO PLACEHOLDER</span>
+            </div>
+            <div className="doctor-spotlight-details">
+              <span className="doctor-spotlight-label">MEET YOUR DOCTOR</span>
+              <h2 id="doctor-spotlight-title">{CLINIC_INFO.doctor.name}</h2>
+              <p>{CLINIC_INFO.doctor.designation}</p>
+              <span className="doctor-spotlight-experience">
+                Years of experience to be added
+              </span>
+            </div>
+          </div>
+          <blockquote className="doctor-spotlight-quote">
+            <Quote size={30} aria-hidden="true" />
+            <span className="doctor-spotlight-label">A NOTE FROM THE DOCTOR</span>
+            <p>
+              “Replace with the doctor’s approved 3–4 line message about care,
+              trust, and confident smiles.”
+            </p>
+            <cite>{CLINIC_INFO.doctor.name}</cite>
+          </blockquote>
+        </div>
+      </section>
       <Footer go={go} />
       {!title && (
         <button className="ai-launch" onClick={() => go("assistant")}>
