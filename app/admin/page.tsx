@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   Eye,
@@ -11,6 +11,7 @@ import {
   Settings,
   Stethoscope,
   UserRound,
+  X,
 } from "lucide-react";
 import {
   browserSessionPersistence,
@@ -101,6 +102,11 @@ type Tab =
   | "Doctor Profile"
   | "Clinic Settings";
 
+type AdminNotice = {
+  message: string;
+  kind: "success" | "error" | "info";
+};
+
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
@@ -139,9 +145,17 @@ export default function AdminPage() {
   );
   const [editingDoctor, setEditingDoctor] = useState(false);
   const [editingSettings, setEditingSettings] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<AdminNotice | null>(null);
+  const [pendingGalleryDelete, setPendingGalleryDelete] =
+    useState<GalleryItem | null>(null);
+  const [deletingGallery, setDeletingGallery] = useState(false);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
 
   const configured = hasFirebaseClientConfig();
+  const showNotice = (
+    message: string,
+    kind: AdminNotice["kind"] = "info",
+  ) => setNotice({ message, kind });
 
   useEffect(() => {
     if (!configured) return;
@@ -151,6 +165,18 @@ export default function AdminPage() {
       if (u) void loadAll(u);
     });
   }, [configured]);
+
+  useEffect(() => {
+    if (!notice || notice.kind !== "success") return;
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (pendingGalleryDelete && dialog && !dialog.open) dialog.showModal();
+    if (!pendingGalleryDelete && dialog?.open) dialog.close();
+  }, [pendingGalleryDelete]);
 
   // Auto-logout after 30 minutes of inactivity
   useEffect(() => {
@@ -294,7 +320,7 @@ export default function AdminPage() {
   async function addGalleryImage(e: React.FormEvent) {
     e.preventDefault();
     if (!user || !galFile || !galTitle.trim()) return;
-    setNotice("Uploading image to Cloudinary...");
+    showNotice("Uploading image to Cloudinary...");
     const token = await user.getIdToken();
     const form = new FormData();
     form.append("file", galFile);
@@ -306,7 +332,7 @@ export default function AdminPage() {
       body: form,
     });
     if (!up.ok) {
-      setNotice(`Image upload failed: ${await getRequestError(up)}`);
+      showNotice(`Image upload failed: ${await getRequestError(up)}`, "error");
       return;
     }
     const { url, publicId } = await up.json();
@@ -331,23 +357,57 @@ export default function AdminPage() {
     if (res.ok) {
       setGalTitle("");
       setGalFile(null);
-      setNotice("Image saved.");
+      showNotice("Image saved.", "success");
       void loadAll(user);
     }
   }
 
-  async function deleteItem(collection: "services" | "gallery", id: string, publicId?: string) {
-    if (!user) return;
-    const token = await user.getIdToken();
-    const res = await fetch("/api/admin/data", {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ collection, id, publicId }),
-    });
-    if (res.ok) void loadAll(user);
+  async function deleteItem(
+    collection: "services" | "gallery",
+    id: string,
+    publicId?: string,
+  ): Promise<boolean> {
+    if (!user) return false;
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch("/api/admin/data", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ collection, id, publicId }),
+      });
+      if (!res.ok) {
+        showNotice(
+          `Failed to delete ${collection === "gallery" ? "image" : "service"}: ${await getRequestError(res)}`,
+          "error",
+        );
+        return false;
+      }
+      void loadAll(user);
+      return true;
+    } catch (error) {
+      console.error(`Failed to delete ${collection} item`, error);
+      showNotice(
+        `Failed to delete ${collection === "gallery" ? "image" : "service"}. Please try again.`,
+        "error",
+      );
+      return false;
+    }
+  }
+
+  async function confirmGalleryDelete() {
+    if (!pendingGalleryDelete || deletingGallery) return;
+    setDeletingGallery(true);
+    const deleted = await deleteItem(
+      "gallery",
+      pendingGalleryDelete.id,
+      pendingGalleryDelete.publicId,
+    );
+    setDeletingGallery(false);
+    setPendingGalleryDelete(null);
+    if (deleted) showNotice("Image deleted.", "success");
   }
 
   async function saveSettings(e: React.FormEvent) {
@@ -357,7 +417,7 @@ export default function AdminPage() {
     let photoUrl = doctorPhotoUrl;
 
     if (doctorPhotoFile) {
-      setNotice("Uploading doctor photo...");
+      showNotice("Uploading doctor photo...");
       const form = new FormData();
       form.append("file", doctorPhotoFile);
       form.append("folder", "mahidental-care/doctor");
@@ -367,7 +427,10 @@ export default function AdminPage() {
         body: form,
       });
       if (!up.ok) {
-        setNotice(`Doctor photo upload failed: ${await getRequestError(up)}`);
+        showNotice(
+          `Doctor photo upload failed: ${await getRequestError(up)}`,
+          "error",
+        );
         return;
       }
       const uploaded = await up.json();
@@ -396,11 +459,11 @@ export default function AdminPage() {
       }),
     });
     if (res.ok) {
-      setNotice("Saved successfully.");
+      showNotice("Saved successfully.", "success");
       setEditingDoctor(false);
       setEditingSettings(false);
     } else {
-      setNotice("Failed to save settings.");
+      showNotice("Failed to save settings.", "error");
     }
   }
 
@@ -594,29 +657,20 @@ export default function AdminPage() {
     pending: appointments.filter((a) => a.status === "Pending").length,
     confirmed: appointments.filter((a) => a.status === "Confirmed").length,
     completed: appointments.filter((a) => a.status === "Completed").length,
+    cancelled: appointments.filter((a) => a.status === "Cancelled").length,
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f7f7fb",
-        color: "#0f172a",
-        display: "flex",
-        flexWrap: "wrap",
-      }}
-    >
+    <div className="admin-layout">
       {/* Left Sidebar */}
       <aside
+        className="admin-sidebar"
         style={{
-          width: "240px",
-          flexShrink: 0,
           backgroundColor: "#ffffff",
           borderRight: "1px solid #e2e8f0",
           padding: "24px 16px",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
           gap: "24px",
         }}
       >
@@ -678,31 +732,12 @@ export default function AdminPage() {
             })}
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => signOut(getFirebaseAuth())}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            padding: "10px 14px",
-            borderRadius: "9999px",
-            border: "1px solid #e2e8f0",
-            backgroundColor: "#ffffff",
-            color: "#475569",
-            cursor: "pointer",
-            fontSize: "14px",
-            fontWeight: 500,
-          }}
-        >
-          <LogOut size={16} />
-          <span>Sign Out</span>
-        </button>
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, minWidth: "280px", padding: "28px 32px", display: "grid", gap: "20px", alignContent: "start" }}>
+      <main
+        className={`admin-main${tab === "Appointments" ? " admin-main-appointments" : ""}`}
+      >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, color: "#0f172a" }}>
@@ -712,6 +747,26 @@ export default function AdminPage() {
               Signed in as {user.email}
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => signOut(getFirebaseAuth())}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "10px 16px",
+              borderRadius: "10px",
+              border: 0,
+              backgroundColor: "#dc2626",
+              color: "#ffffff",
+              cursor: "pointer",
+              fontSize: "14px",
+              fontWeight: 600,
+            }}
+          >
+            <LogOut size={16} />
+            Sign Out
+          </button>
         </div>
 
         {/* KPI Summary Card */}
@@ -728,6 +783,7 @@ export default function AdminPage() {
             ["Pending", counts.pending, "#d97706"],
             ["Confirmed", counts.confirmed, "#3b82f6"],
             ["Completed", counts.completed, "#10b981"],
+            ["Cancelled", counts.cancelled, "#64748b"],
           ].map(([label, val, color]) => (
             <div key={String(label)}>
               <div style={{ fontSize: "13px", color: "#64748b" }}>{label}</div>
@@ -739,13 +795,66 @@ export default function AdminPage() {
         </div>
 
         {notice && (
-          <div style={{ ...CARD_STYLE, padding: "12px 16px", fontSize: "14px", color: "#5b46d9", fontWeight: 500 }}>
-            {notice}
+          <div
+            role={notice.kind === "error" ? "alert" : "status"}
+            aria-live={notice.kind === "error" ? "assertive" : "polite"}
+            style={{
+              ...CARD_STYLE,
+              padding: "12px 16px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+              fontSize: "14px",
+              fontWeight: 500,
+              backgroundColor:
+                notice.kind === "success"
+                  ? "#f0fdf4"
+                  : notice.kind === "error"
+                    ? "#fef2f2"
+                    : "#eff6ff",
+              borderColor:
+                notice.kind === "success"
+                  ? "#bbf7d0"
+                  : notice.kind === "error"
+                    ? "#fecaca"
+                    : "#bfdbfe",
+              color:
+                notice.kind === "success"
+                  ? "#166534"
+                  : notice.kind === "error"
+                    ? "#b91c1c"
+                    : "#1d4ed8",
+            }}
+          >
+            <span>{notice.message}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Dismiss notification"
+              style={{
+                display: "inline-grid",
+                placeItems: "center",
+                flexShrink: 0,
+                width: "28px",
+                height: "28px",
+                border: 0,
+                borderRadius: "7px",
+                background: "transparent",
+                color: "inherit",
+                cursor: "pointer",
+              }}
+            >
+              <X size={17} />
+            </button>
           </div>
         )}
 
         {tab === "Appointments" && (
-          <div style={{ ...CARD_STYLE, display: "grid", gap: "16px" }}>
+          <div
+            className="admin-appointments-panel"
+            style={{ ...CARD_STYLE, display: "grid", gap: "16px" }}
+          >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
               <strong style={{ fontSize: "16px" }}>Appointment Requests</strong>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
@@ -792,7 +901,7 @@ export default function AdminPage() {
             ) : visible.length === 0 ? (
               <p style={{ color: "#64748b", margin: 0 }}>No appointments found.</p>
             ) : (
-              <div style={{ display: "grid", gap: "10px" }}>
+              <div className="admin-requests-list" style={{ display: "grid", gap: "10px" }}>
                 {visible.map((a) => (
                   <div
                     key={a.id}
@@ -1030,7 +1139,7 @@ export default function AdminPage() {
                   <strong style={{ fontSize: "14px" }}>{g.title}</strong>
                   <button
                     type="button"
-                    onClick={() => deleteItem("gallery", g.id, g.publicId)}
+                    onClick={() => setPendingGalleryDelete(g)}
                     style={{
                       padding: "6px 12px",
                       borderRadius: "8px",
@@ -1248,6 +1357,43 @@ export default function AdminPage() {
           )
         )}
       </main>
+      <dialog
+        ref={deleteDialogRef}
+        className="admin-delete-dialog"
+        aria-labelledby="gallery-delete-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!deletingGallery) setPendingGalleryDelete(null);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && !deletingGallery) {
+            setPendingGalleryDelete(null);
+          }
+        }}
+      >
+        <h2 id="gallery-delete-title">Delete this image?</h2>
+        <p>
+          &ldquo;{pendingGalleryDelete?.title}&rdquo; and its linked Cloudinary
+          image will be permanently deleted. This cannot be undone.
+        </p>
+        <div className="admin-delete-actions">
+          <button
+            type="button"
+            disabled={deletingGallery}
+            onClick={() => setPendingGalleryDelete(null)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="admin-delete-confirm"
+            disabled={deletingGallery}
+            onClick={() => void confirmGalleryDelete()}
+          >
+            {deletingGallery ? "Deleting…" : "Delete"}
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }
