@@ -62,6 +62,19 @@ const STATUSES: Appointment["status"][] = [
   "Cancelled",
 ];
 
+async function getRequestError(response: Response): Promise<string> {
+  const body: unknown = await response.json().catch(() => null);
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    "error" in body &&
+    typeof body.error === "string"
+  ) {
+    return body.error;
+  }
+  return `Request failed (HTTP ${response.status})`;
+}
+
 const LIGHT_INPUT: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
@@ -293,7 +306,7 @@ export default function AdminPage() {
       body: form,
     });
     if (!up.ok) {
-      setNotice("Image upload failed.");
+      setNotice(`Image upload failed: ${await getRequestError(up)}`);
       return;
     }
     const { url, publicId } = await up.json();
@@ -353,12 +366,14 @@ export default function AdminPage() {
         headers: { Authorization: `Bearer ${token}` },
         body: form,
       });
-      if (up.ok) {
-        const uploaded = await up.json();
-        photoUrl = uploaded.url;
-        setDoctorPhotoUrl(photoUrl);
-        setDoctorPhotoFile(null);
+      if (!up.ok) {
+        setNotice(`Doctor photo upload failed: ${await getRequestError(up)}`);
+        return;
       }
+      const uploaded = await up.json();
+      photoUrl = uploaded.url;
+      setDoctorPhotoUrl(photoUrl);
+      setDoctorPhotoFile(null);
     }
 
     const res = await fetch("/api/admin/data", {
