@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CalendarDays, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Phone } from "lucide-react";
 import { CLINIC_INFO, buildTelUrl, buildWhatsAppUrl } from "@/lib/clinicInfo";
 import { Logo } from "./Navbar";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -12,15 +12,6 @@ const FOOTER_LINKS: [string, string][] = [
   ["About", "#about"],
   ["Contact", "#contact"],
 ];
-
-const HEADING_STYLE: React.CSSProperties = {
-  fontSize: "12px",
-  fontWeight: 700,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-  color: "#6366f1",
-  marginBottom: "6px",
-};
 
 export function Footer({ go }: { go: (id: string) => void }) {
   const [phone1, setPhone1] = useState<string>(CLINIC_INFO.phones[0]);
@@ -43,83 +34,55 @@ export function Footer({ go }: { go: (id: string) => void }) {
   }, []);
 
   return (
-    <footer
-      id="contact"
-      style={{
-        backgroundColor: "#060919",
-        borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-        padding: "56px 0 28px",
-      }}
-    >
-      <div className="wrap" style={{ display: "grid", gap: "40px" }}>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-            gap: "36px",
-            alignItems: "start",
-          }}
-        >
-          {/* Column 1: Brand & Social */}
-          <div style={{ display: "grid", gap: "14px" }}>
+    <footer id="contact" className="site-footer">
+      <div className="wrap footer-wrap">
+        <div className="footer-main">
+          <section className="footer-brand">
             <Logo />
-            <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.6, opacity: 0.85 }}>
+            <p className="footer-intro">
               {CLINIC_INFO.category}.<br />
-              {CLINIC_INFO.doctor.name} ({CLINIC_INFO.doctor.qualification}) ·{" "}
+              <strong>{CLINIC_INFO.doctor.name}</strong> (
+              {CLINIC_INFO.doctor.qualification}) ·{" "}
               {CLINIC_INFO.doctor.designation}
             </p>
-          </div>
+            <div className="footer-hours">
+              <h2 className="footer-heading">Clinic Hours</h2>
+              <strong>Monday – Sunday</strong>
+              <span>{hours}</span>
+            </div>
+          </section>
 
-          {/* Column 2: Quick Links */}
-          <div style={{ display: "grid", gap: "10px" }}>
-            <div style={HEADING_STYLE}>Quick Links</div>
-            <div style={{ display: "grid", gap: "10px", fontSize: "14px" }}>
+          <nav className="footer-links" aria-label="Quick Links">
+            <h2 className="footer-heading">Quick Links</h2>
+            <div>
               {FOOTER_LINKS.map(([label, href]) => (
-                <a key={href} href={href} style={{ opacity: 0.9 }}>
+                <a key={href} href={href}>
                   {label}
                 </a>
               ))}
             </div>
-          </div>
+          </nav>
 
-          {/* Column 3: Clinic Hours & Direct Access */}
-          <div style={{ display: "grid", gap: "16px", fontSize: "14px" }}>
-            <div style={{ display: "grid", gap: "6px" }}>
-              <div style={HEADING_STYLE}>Clinic Hours</div>
-              <div style={{ fontWeight: 600 }}>Monday – Sunday</div>
-              <div style={{ opacity: 0.8 }}>{hours}</div>
-            </div>
-            <div style={{ display: "grid", gap: "6px" }}>
-              <div style={HEADING_STYLE}>Direct Access</div>
-              <a href={buildTelUrl(phone1)} style={{ opacity: 0.9 }}>
-                {phone1}
-              </a>
-            </div>
-          </div>
-
-          {/* Column 4: Contact Details */}
-          <div style={{ display: "grid", gap: "12px", fontSize: "14px" }}>
-            <div style={HEADING_STYLE}>Contact Details</div>
+          <section className="footer-contact">
+            <h2 className="footer-heading">Contact Details</h2>
             <a
               href={CLINIC_INFO.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: "flex",
-                gap: "10px",
-                alignItems: "flex-start",
-                opacity: 0.85,
-              }}
+              className="footer-address"
             >
-              <MapPin size={16} style={{ flexShrink: 0, marginTop: "3px", color: "#6366f1" }} />
-              <span style={{ lineHeight: 1.5 }}>{address}</span>
+              <MapPin size={16} aria-hidden="true" />
+              <span>{address}</span>
             </a>
-            <div style={{ display: "flex", gap: "10px", alignItems: "flex-start", opacity: 0.9 }}>
-              <Phone size={16} style={{ flexShrink: 0, marginTop: "3px", color: "#6366f1" }} />
-              <div style={{ display: "grid", gap: "4px" }}>
-                {[phone1, phone2].filter(Boolean).map((phone) => (
+            <div className="footer-phones">
+              <Phone size={16} aria-hidden="true" />
+              <div>
+                {[phone1, phone2].filter(Boolean).map((phone, index) => (
                   <a key={phone} href={buildTelUrl(phone)}>
                     {phone}
+                    {index === 0 && (
+                      <span className="footer-direct-badge">Direct Access</span>
+                    )}
                   </a>
                 ))}
               </div>
@@ -128,13 +91,7 @@ export function Footer({ go }: { go: (id: string) => void }) {
               href={buildWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                gap: "10px",
-                alignItems: "center",
-                color: "#25D366",
-                fontWeight: 600,
-              }}
+              className="footer-whatsapp"
             >
               <WhatsAppIcon size={16} />
               WhatsApp Appointment Desk
@@ -142,63 +99,38 @@ export function Footer({ go }: { go: (id: string) => void }) {
             <button
               type="button"
               onClick={() => go("book")}
-              style={{
-                display: "inline-flex",
-                gap: "10px",
-                alignItems: "center",
-                color: "#a5b4fc",
-                font: "inherit",
-                fontWeight: 600,
-                background: "none",
-                border: 0,
-                padding: 0,
-                marginLeft: 0,
-                cursor: "pointer",
-              }}
+              className="footer-book"
             >
               <CalendarDays size={16} />
               Book Appointment
             </button>
-          </div>
+          </section>
+
+          <section className="footer-location">
+            <div className="footer-map-heading">
+              <h2 className="footer-heading">Location Map</h2>
+              <a href={CLINIC_INFO.mapUrl} target="_blank" rel="noopener noreferrer">
+                Open in Maps <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="footer-map-frame">
+              <iframe
+                title="Mahi Dental Care Pileru Location"
+                src="https://maps.google.com/maps?q=Mahi+Dental+Care+Reddy+Colony+Pileru+Andhra+Pradesh+517214&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </section>
         </div>
 
-        {/* Google Maps Embed */}
-        <div
-          style={{
-            borderRadius: "12px",
-            overflow: "hidden",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-          }}
-        >
-          <iframe
-            title="Mahi Dental Care Pileru Location"
-            src="https://maps.google.com/maps?q=Mahi+Dental+Care+Reddy+Colony+Pileru+Andhra+Pradesh+517214&output=embed"
-            width="100%"
-            height="220"
-            style={{ border: 0, display: "block" }}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
-
-        {/* Bottom Bar */}
-        <div
-          style={{
-            borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-            paddingTop: "20px",
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "12px",
-            fontSize: "13px",
-            opacity: 0.7,
-          }}
-        >
+        <div className="footer-bottom">
           <span>
             © {new Date().getFullYear()} {CLINIC_INFO.name}. All Rights Reserved.
           </span>
-          <button onClick={() => go("admin")}>Team avasolutions</button>
+          <button type="button" onClick={() => go("admin")}>
+            Team avasolutions
+          </button>
         </div>
       </div>
     </footer>
