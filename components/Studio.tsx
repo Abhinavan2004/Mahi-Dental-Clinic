@@ -203,27 +203,6 @@ export default function Studio() {
                 );
               })}
             </div>
-            <nav
-              className="category-jump"
-              aria-label="Browse by treatment category"
-            >
-              {categories.map(({ name, guides }) => (
-                <button
-                  key={name}
-                  onClick={() =>
-                    go(
-                      "procedure/" +
-                        guides[0].id +
-                        "/" +
-                        encodeURIComponent(name),
-                    )
-                  }
-                >
-                  {name}
-                  <ChevronRight size={14} />
-                </button>
-              ))}
-            </nav>
           </div>
         </section>
         <section className="studios wrap">
