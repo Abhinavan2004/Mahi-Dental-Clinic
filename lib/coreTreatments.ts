@@ -7,7 +7,7 @@ export type CoreTreatment = {
 
 export const CORE_TREATMENTS: CoreTreatment[] = [
   { title: "General Dentistry", category: "Preventive Care", image: "/art/general-dentistry.png", procedureId: "checkup" },
-  { title: "Root Canal Treatment", category: "Endodontics", image: "/art/root-canal.webp", procedureId: "root-canal" },
+  { title: "Root Canal Treatment", category: "Endodontics", image: "/art/root-canal.jpg", procedureId: "root-canal" },
   { title: "Tooth Extraction", category: "Oral Surgery", image: "/art/tooth-extraction.png", procedureId: "extraction" },
   { title: "Dental Fillings", category: "Restorative", image: "/art/dental-fillings.jpg", procedureId: "filling" },
   { title: "Teeth Cleaning & Scaling", category: "Preventive Care", image: "/art/teeth-cleaning-scaling.jpg", procedureId: "scaling" },

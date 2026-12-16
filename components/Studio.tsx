@@ -38,10 +38,10 @@ const Smile = dynamic(() => import("./Smile"));
 const Assistant = dynamic(() => import("./Assistant"));
 import { AppointmentForm } from "./care/AppointmentForm";
 const featured = [
-  { id: "root-canal", art: "canal", label: "Root Canal Treatment" },
-  { id: "implant", art: "implant", label: "Dental Implants" },
-  { id: "aligners", art: "aligners", label: "Invisible Aligners" },
-  { id: "crown", art: "crown", label: "Dental Crowns" },
+  { id: "dentures", image: "/art/dentures.jpg", label: "Dentures" },
+  { id: "whitening", image: "/art/teeth-whitening.jpg", label: "Teeth Whitening" },
+  { id: "root-canal", image: "/art/root-canal.jpg", label: "Root Canal Treatment" },
+  { id: "checkup", image: "/art/general-dentistry.png", label: "General Dentistry" },
 ];
 const routes: Record<string, string> = {
   explorer: "3D dental atlas",
@@ -165,14 +165,14 @@ export default function Studio() {
                 )!;
                 return (
                   <button
-                    className={"treatment-card art-" + item.art}
+                    className="treatment-card"
                     key={item.id}
                     onClick={() => go("procedure/" + item.id)}
                   >
                     <div className="card-image">
                       <img
-                        src={"/art/" + item.art + ".webp"}
-                        alt=""
+                        src={item.image}
+                        alt={item.label}
                         loading="lazy"
                       />
                       <span>
