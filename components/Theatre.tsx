@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
-  Grid2X2,
   Box,
   CalendarDays,
   Maximize,
@@ -13,15 +12,14 @@ import { categories } from "@/lib/treatments";
 import data from "@/data/clinical.json";
 import { db } from "@/lib/clinic";
 import Scene from "./DentalScene";
-export default function Theatre({
-  procedure: p,
-  category,
-  go,
-}: {
+type TheatreProps = {
   procedure: (typeof data.procedures)[number];
-  category?: string;
-  go: (s: string) => void;
-}) {
+} & (
+  | { go: (s: string) => void; onBook?: never }
+  | { go?: never; onBook: () => void }
+);
+
+export default function Theatre({ procedure: p, go, onBook }: TheatreProps) {
   const [pos, set] = useState(0),
     [playing, play] = useState(false),
     [speed, rate] = useState(1),
@@ -56,38 +54,8 @@ export default function Theatre({
   }
   const [variant, selectVariant] = useState(p.id);
   const stage = Math.min(2, Math.floor(pos * 3));
-  const guideCategories = category
-    ? categories.filter((g) => g.name === category)
-    : categories;
   return (
     <div className="modal-body">
-      <nav className="theatre-nav" aria-label="Browse treatment theatre">
-        <button className="chip" onClick={() => go("library")}>
-          <Grid2X2 size={15} />
-          All treatments
-        </button>
-        <select
-          aria-label="Select a 3D guide"
-          value={p.id}
-          onChange={(e) =>
-            go(
-              "procedure/" +
-                e.target.value +
-                (category ? "/" + encodeURIComponent(category) : ""),
-            )
-          }
-        >
-          {guideCategories.map((g) => (
-            <optgroup key={g.name} label={g.name}>
-              {g.guides.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </nav>
       <div className="split theatre-grid">
         <div>
           <div
@@ -251,7 +219,10 @@ export default function Theatre({
           </p>
         ))}
       </details>
-      <button className="btn secondary" onClick={() => go("book/" + p.id)}>
+      <button
+        className="btn secondary"
+        onClick={() => (onBook ? onBook() : go("book/" + p.id))}
+      >
         <CalendarDays size={16} />
         Book a consultation
       </button>
