@@ -22,7 +22,8 @@ import {
 } from "@/lib/mahiGuide";
 import ToothChart from "./ToothChart";
 import { type Numbering, toothCode, fdis } from "@/lib/teeth";
-import { categories, procedureById } from "@/lib/treatments";
+import { procedureById } from "@/lib/treatments";
+import { CORE_TREATMENTS } from "@/lib/coreTreatments";
 type Message = Reply & { question: string };
 export default function Assistant({
   go,
@@ -231,21 +232,20 @@ export default function Assistant({
           <select
             value=""
             onChange={(e) => {
+              const item = CORE_TREATMENTS.find(
+                (t) => t.procedureId === e.target.value,
+              );
               const p = procedureById(e.target.value);
-              append(p.title, treatmentReply(p, language));
+              append(item?.title || p.title, treatmentReply(p, language));
             }}
           >
             <option disabled value="">
               {w.treatment}
             </option>
-            {categories.map((g) => (
-              <optgroup label={g.name} key={g.name}>
-                {g.guides.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                  </option>
-                ))}
-              </optgroup>
+            {CORE_TREATMENTS.filter((item) => item.procedureId).map((item) => (
+              <option key={item.title} value={item.procedureId}>
+                {item.title}
+              </option>
             ))}
           </select>
         </label>
