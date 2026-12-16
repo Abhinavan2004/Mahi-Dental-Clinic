@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { categories } from "@/lib/treatments";
+import { CORE_TREATMENTS } from "@/lib/coreTreatments";
 import clinical from "@/data/clinical.json";
 import { db, Entry, sections, safeUrl } from "@/lib/clinic";
 import { CLINIC_INFO } from "@/lib/clinicInfo";
@@ -163,10 +164,10 @@ export default function Studio() {
                   {categories.length} treatment categories.
                 </p>
               </div>
-              <button className="btn pale" onClick={() => go("library")}>
+              <a className="btn pale" href="/treatments">
                 <Grid2X2 size={16} />
                 View all treatments
-              </button>
+              </a>
             </div>
             <div className="treatment-cards">
               {featured.map((item) => {
@@ -344,66 +345,52 @@ export default function Studio() {
         >
           {(base === "library" || (base === "procedure" && !selected)) && (
             <div className="modal-body">
-              <div className="filters">
-                <label className="search-box">
-                  <Search size={16} />
-                  <input
-                    aria-label="Search treatments"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                    placeholder="Find a treatment or category"
-                  />
-                </label>
-                <select
-                  aria-label="Treatment category"
-                  value={category}
-                  onChange={(e) => choose(e.target.value)}
-                >
-                  {["All", ...categories.map((c) => c.name)].map((c) => (
-                    <option key={c} value={c}>
-                      {c === "All" ? "All categories" : c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="library-list">
-                {filtered.map(({ name, guides }) => (
-                  <section key={name} className="guide-group">
-                    <h3>{name}</h3>
-                    {guides.map((t) => (
-                      <button
-                        key={t.id}
-                        onClick={() =>
-                          go(
-                            "procedure/" +
-                              t.id +
-                              (category === "All"
-                                ? ""
-                                : "/" + encodeURIComponent(name)),
-                          )
-                        }
-                      >
-                        <CirclePlay size={16} />
-                        {t.title}
-                      </button>
-                    ))}
-                  </section>
+              <div
+                className="treatment-cards"
+                style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}
+              >
+                {CORE_TREATMENTS.map((item) => (
+                  <button
+                    className="treatment-card"
+                    key={item.title}
+                    onClick={() =>
+                      item.procedureId ? go("procedure/" + item.procedureId) : go("book")
+                    }
+                  >
+                    <div className="card-image">
+                      {item.image ? (
+                        <img src={item.image} alt={item.title} loading="lazy" />
+                      ) : (
+                        <div
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            display: "grid",
+                            placeItems: "center",
+                            background: "rgba(255,255,255,0.04)",
+                            color: "rgba(255,255,255,0.45)",
+                            fontSize: "12px",
+                          }}
+                        >
+                          Image placeholder
+                        </div>
+                      )}
+                      <span>
+                        <Box size={12} /> 3D GUIDE
+                      </span>
+                    </div>
+                    <div className="card-info">
+                      <div>
+                        <small>{item.category}</small>
+                        <h3>{item.title}</h3>
+                      </div>
+                      <i>
+                        <Play size={14} fill="currentColor" />
+                      </i>
+                    </div>
+                  </button>
                 ))}
               </div>
-              {!filtered.length && (
-                <p>
-                  No guides match this search.{" "}
-                  <button
-                    className="chip"
-                    onClick={() => {
-                      setFilter("");
-                      choose("All");
-                    }}
-                  >
-                    Show all treatments
-                  </button>
-                </p>
-              )}
             </div>
           )}
           {base === "procedure" && selected && (
