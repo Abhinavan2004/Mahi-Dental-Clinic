@@ -6,10 +6,8 @@ import {
   ChevronLeft,
   ChevronRight,
   MapPin,
-  Monitor,
   Quote,
   ScanLine,
-  ShieldCheck,
   Star,
   UserRound,
 } from "lucide-react";
@@ -39,12 +37,6 @@ function isClinicGalleryImage(value: unknown): value is ClinicGalleryImage {
     (value.sortOrder === undefined || typeof value.sortOrder === "number")
   );
 }
-
-const technologyPlaceholders = [
-  { title: "Technology highlight 01", icon: ScanLine },
-  { title: "Technology highlight 02", icon: Monitor },
-  { title: "Technology highlight 03", icon: ShieldCheck },
-];
 
 const reviewPlaceholders = ["01", "02", "03"];
 
@@ -189,31 +181,6 @@ export default function About() {
               </>
             )}
           </blockquote>
-        </div>
-      </section>
-
-      <section className="about-section" aria-labelledby="about-tech-title">
-        <div className="about-section-heading">
-          <span className="about-eyebrow">TOOLS & TECHNOLOGY</span>
-          <h3 id="about-tech-title">Technology highlights</h3>
-          <p>
-            Add verified equipment and technology details here before
-            publishing.
-          </p>
-        </div>
-        <div className="about-technology-grid">
-          {technologyPlaceholders.map(({ title, icon: Icon }) => (
-            <article className="about-technology-card" key={title}>
-              <span className="about-technology-icon">
-                <Icon size={21} />
-              </span>
-              <h4>{title}</h4>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-              <span className="about-placeholder-label">
-                Replace with verified details
-              </span>
-            </article>
-          ))}
         </div>
       </section>
 
