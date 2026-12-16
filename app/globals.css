@@ -622,6 +622,17 @@ a {
   line-height: 1.12;
   margin-top: 10px;
 }
+.treatments-page .section-head h1 {
+  margin-top: 10px;
+  color: #242338;
+  font-size: clamp(42px, 5.2vw, 68px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+.treatments-page .section-head h1 span {
+  color: #9687d4;
+}
 .section-head h2 span {
   color: #9687d4;
 }
@@ -2555,7 +2566,6 @@ fieldset {
 }
 .about-doctor-card,
 .about-quote,
-.about-technology-card,
 .about-review-card {
   border: 1px solid #e1deea;
   border-radius: 16px;
@@ -2621,36 +2631,10 @@ fieldset {
   font-size: 13px;
   font-style: normal;
 }
-.about-technology-grid,
 .about-review-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-}
-.about-technology-card {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: 8px;
-  padding: 16px;
-}
-.about-technology-icon {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 12px;
-  background: #f0edfa;
-  color: #655695;
-}
-.about-technology-card h4 {
-  margin: 2px 0 0;
-  color: #302944;
-  font-size: 14px;
-}
-.modal-body .about-technology-card p {
-  margin: 0;
-  font-size: 13px;
 }
 .about-gallery {
   display: grid;
@@ -2898,7 +2882,6 @@ fieldset {
   .about-doctor-layout {
     grid-template-columns: 1fr;
   }
-  .about-technology-grid,
   .about-review-grid {
     grid-template-columns: 1fr;
   }

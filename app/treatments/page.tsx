@@ -6,7 +6,6 @@ import clinical from "@/data/clinical.json";
 import { CORE_TREATMENTS } from "@/lib/coreTreatments";
 import { Navbar } from "@/components/studio/Navbar";
 import { Footer } from "@/components/studio/Footer";
-import { WhatsAppFloat } from "@/components/studio/WhatsAppFloat";
 import Dialog from "@/components/Dialog";
 import { AppointmentForm } from "@/components/care/AppointmentForm";
 
@@ -35,9 +34,11 @@ export default function TreatmentsPage() {
   return (
     <>
       <Navbar route="treatments" go={go} />
-      <WhatsAppFloat />
       <main>
-        <section className="treatment-section" style={{ paddingTop: "120px" }}>
+        <section
+          className="treatment-section treatments-page"
+          style={{ paddingTop: "44px" }}
+        >
           <div className="wrap">
             <div className="section-head">
               <div>

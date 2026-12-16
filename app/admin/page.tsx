@@ -9,7 +9,6 @@ import {
   MessageCircle,
   Phone,
   Settings,
-  Stethoscope,
   UserRound,
   X,
 } from "lucide-react";
@@ -34,16 +33,6 @@ type Appointment = {
   preferredTime: string;
   message?: string;
   status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
-};
-
-type ServiceItem = {
-  id: string;
-  name: string;
-  description: string;
-  imageUrl?: string;
-  imagePublicId?: string;
-  active: boolean;
-  sortOrder: number;
 };
 
 type GalleryItem = {
@@ -97,7 +86,6 @@ const CARD_STYLE: React.CSSProperties = {
 
 type Tab =
   | "Appointments"
-  | "Services"
   | "Gallery"
   | "Doctor Profile"
   | "Clinic Settings";
@@ -120,13 +108,8 @@ export default function AdminPage() {
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFilter, setDateFilter] = useState("");
-  const [services, setServices] = useState<ServiceItem[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(false);
-
-  // New service form
-  const [svcName, setSvcName] = useState("");
-  const [svcDesc, setSvcDesc] = useState("");
 
   // New gallery form
   const [galTitle, setGalTitle] = useState("");
@@ -204,13 +187,12 @@ export default function AdminPage() {
     try {
       const token = await u.getIdToken();
       const headers = { Authorization: `Bearer ${token}` };
-      const [apptRes, svcRes, galRes, setRes] = await Promise.all([
+      const [apptRes, galRes, setRes] = await Promise.all([
         fetch("/api/appointments", { headers }),
-        fetch("/api/admin/data?collection=services", { headers }),
         fetch("/api/admin/data?collection=gallery", { headers }),
         fetch("/api/admin/data?collection=clinicSettings", { headers }),
       ]);
-      if ([apptRes, svcRes, galRes, setRes].some((r) => r.status === 401)) {
+      if ([apptRes, galRes, setRes].some((r) => r.status === 401)) {
         await signOut(getFirebaseAuth());
         setAuthError("Session expired. Please sign in again.");
         return;
@@ -218,10 +200,6 @@ export default function AdminPage() {
       if (apptRes.ok) {
         const d = await apptRes.json();
         setAppointments(d.appointments || []);
-      }
-      if (svcRes.ok) {
-        const d = await svcRes.json();
-        setServices(d.items || []);
       }
       if (galRes.ok) {
         const d = await galRes.json();
@@ -290,33 +268,6 @@ export default function AdminPage() {
     }
   }
 
-  async function addService(e: React.FormEvent) {
-    e.preventDefault();
-    if (!user || !svcName.trim()) return;
-    const token = await user.getIdToken();
-    const res = await fetch("/api/admin/data", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        collection: "services",
-        data: {
-          name: svcName.trim(),
-          description: svcDesc.trim(),
-          active: true,
-          sortOrder: services.length + 1,
-        },
-      }),
-    });
-    if (res.ok) {
-      setSvcName("");
-      setSvcDesc("");
-      void loadAll(user);
-    }
-  }
-
   async function addGalleryImage(e: React.FormEvent) {
     e.preventDefault();
     if (!user || !galFile || !galTitle.trim()) return;
@@ -363,7 +314,6 @@ export default function AdminPage() {
   }
 
   async function deleteItem(
-    collection: "services" | "gallery",
     id: string,
     publicId?: string,
   ): Promise<boolean> {
@@ -376,11 +326,11 @@ export default function AdminPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ collection, id, publicId }),
+        body: JSON.stringify({ collection: "gallery", id, publicId }),
       });
       if (!res.ok) {
         showNotice(
-          `Failed to delete ${collection === "gallery" ? "image" : "service"}: ${await getRequestError(res)}`,
+          `Failed to delete image: ${await getRequestError(res)}`,
           "error",
         );
         return false;
@@ -388,9 +338,9 @@ export default function AdminPage() {
       void loadAll(user);
       return true;
     } catch (error) {
-      console.error(`Failed to delete ${collection} item`, error);
+      console.error("Failed to delete gallery image", error);
       showNotice(
-        `Failed to delete ${collection === "gallery" ? "image" : "service"}. Please try again.`,
+        "Failed to delete image. Please try again.",
         "error",
       );
       return false;
@@ -401,7 +351,6 @@ export default function AdminPage() {
     if (!pendingGalleryDelete || deletingGallery) return;
     setDeletingGallery(true);
     const deleted = await deleteItem(
-      "gallery",
       pendingGalleryDelete.id,
       pendingGalleryDelete.publicId,
     );
@@ -698,7 +647,6 @@ export default function AdminPage() {
             {(
               [
                 ["Appointments", CalendarDays],
-                ["Services", Stethoscope],
                 ["Gallery", ImageIcon],
                 ["Doctor Profile", UserRound],
                 ["Clinic Settings", Settings],
@@ -1000,81 +948,6 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
-          </div>
-        )}
-
-        {tab === "Services" && (
-          <div style={{ display: "grid", gap: "20px" }}>
-            <form onSubmit={addService} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "560px" }}>
-              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-                <span>Service name</span>
-                <input
-                  style={LIGHT_INPUT}
-                  placeholder="e.g., Dental Implants"
-                  value={svcName}
-                  onChange={(e) => setSvcName(e.target.value)}
-                  required
-                />
-              </label>
-              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-                <span>Description</span>
-                <textarea
-                  style={LIGHT_INPUT}
-                  rows={2}
-                  placeholder="Short description of the treatment..."
-                  value={svcDesc}
-                  onChange={(e) => setSvcDesc(e.target.value)}
-                />
-              </label>
-              <button
-                type="submit"
-                style={{
-                  padding: "10px 18px",
-                  borderRadius: "9999px",
-                  border: 0,
-                  backgroundColor: "#5b46d9",
-                  color: "#ffffff",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Add Service
-              </button>
-            </form>
-            <div style={{ display: "grid", gap: "10px" }}>
-              {services.map((s) => (
-                <div
-                  key={s.id}
-                  style={{
-                    ...CARD_STYLE,
-                    padding: "14px 18px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <div>
-                    <strong>{s.name}</strong>
-                    <div style={{ fontSize: "13px", color: "#64748b" }}>{s.description}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => deleteItem("services", s.id)}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #fecaca",
-                      backgroundColor: "#fef2f2",
-                      color: "#dc2626",
-                      cursor: "pointer",
-                      fontSize: "13px",
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              ))}
-            </div>
           </div>
         )}
 
