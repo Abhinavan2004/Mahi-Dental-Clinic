@@ -148,10 +148,6 @@ export default function Studio() {
                 <h2>
                   3D Treatment Theatre<span>.</span>
                 </h2>
-                <p>
-                  Explore {clinical.procedures.length} interactive guides across{" "}
-                  {categories.length} treatment categories.
-                </p>
               </div>
               <a className="btn pale" href="/treatments">
                 <Grid2X2 size={16} />

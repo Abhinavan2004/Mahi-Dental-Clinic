@@ -223,7 +223,7 @@ export default function Hero({ go }: { go: (id: string) => void }) {
           <i />
           <span>
             <AudioLines />
-            {clinical.procedures.length} Treatment Guides
+            Treatment Guides
           </span>
         </div>
       </section>

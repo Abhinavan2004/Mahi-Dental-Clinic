@@ -6,11 +6,11 @@ import { Logo } from "./Navbar";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const FOOTER_LINKS: [string, string][] = [
-  ["Home", "#overview"],
-  ["3D Explorer", "#explorer"],
-  ["Treatments", "#treatments"],
-  ["About", "#about"],
-  ["Contact", "#contact"],
+  ["Home", "/#overview"],
+  ["3D Explorer", "/#explorer"],
+  ["Treatments", "/treatments"],
+  ["About", "/about"],
+  ["Contact", "/#contact"],
 ];
 
 export function Footer({ go }: { go: (id: string) => void }) {
@@ -55,11 +55,24 @@ export function Footer({ go }: { go: (id: string) => void }) {
           <nav className="footer-links" aria-label="Quick Links">
             <h2 className="footer-heading">Quick Links</h2>
             <div>
-              {FOOTER_LINKS.map(([label, href]) => (
-                <a key={href} href={href}>
-                  {label}
-                </a>
-              ))}
+              {FOOTER_LINKS.map(([label, href]) =>
+                label === "Contact" ? (
+                  <a
+                    key={href}
+                    href="#book"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go("book");
+                    }}
+                  >
+                    {label}
+                  </a>
+                ) : (
+                  <a key={href} href={href}>
+                    {label}
+                  </a>
+                ),
+              )}
             </div>
           </nav>
 
@@ -128,9 +141,6 @@ export function Footer({ go }: { go: (id: string) => void }) {
           <span>
             © {new Date().getFullYear()} {CLINIC_INFO.name}. All Rights Reserved.
           </span>
-          <button type="button" onClick={() => go("admin")}>
-            Team avasolutions
-          </button>
         </div>
       </div>
     </footer>

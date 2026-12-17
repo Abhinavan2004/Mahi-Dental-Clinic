@@ -7,7 +7,7 @@ export const CLINIC_INFO = {
     designation: "Implantologist",
   },
   phones: ["+91 81213 29450", "+91 63000 69849"] as const,
-  whatsappNumber: "918072507321",
+  whatsappNumber: "918121329450",
   workingHours: "Daily, 9:00 AM–9:00 PM",
   address:
     "Reddy Colony / opposite Bus Stand, LBS Road / Pileru Main Road, Pileru, Andhra Pradesh – 517214",

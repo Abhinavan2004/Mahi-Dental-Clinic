@@ -6,12 +6,12 @@ import {
   EyeOff,
   Image as ImageIcon,
   LogOut,
-  MessageCircle,
   Phone,
   Settings,
   UserRound,
   X,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/studio/WhatsAppIcon";
 import {
   browserSessionPersistence,
   onAuthStateChanged,
@@ -927,7 +927,7 @@ export default function AdminPage() {
                           textDecoration: "none",
                         }}
                       >
-                        <MessageCircle size={14} />
+                        <WhatsAppIcon size={14} />
                         WhatsApp
                       </a>
                       <select

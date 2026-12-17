@@ -4,11 +4,11 @@ import { CalendarDays, Menu, Phone, X } from "lucide-react";
 import { CLINIC_INFO, buildTelUrl } from "@/lib/clinicInfo";
 
 const NAV_LINKS: [string, string][] = [
-  ["Home", "overview"],
-  ["3D Explorer", "explorer"],
-  ["Treatments", "treatments"],
-  ["About", "about"],
-  ["Contact", "contact"],
+  ["Home", "/#overview"],
+  ["3D Explorer", "/#explorer"],
+  ["Treatments", "/treatments"],
+  ["About", "/about"],
+  ["Contact", "/#contact"],
 ];
 
 export function Logo() {
@@ -47,17 +47,34 @@ export function Navbar({
           <Logo />
         </a>
         <nav aria-label="Main navigation">
-          {NAV_LINKS.map(([name, r]) => (
-            <a
-              key={r}
-              className={
-                (!route && r === "overview") || route === r ? "selected" : ""
-              }
-              href={"#" + r}
-            >
-              {name}
-            </a>
-          ))}
+          {NAV_LINKS.map(([name, href]) => {
+            const key = href.replace(/^\/?#/, "");
+            if (name === "Contact") {
+              return (
+                <a
+                  key={href}
+                  href="#book"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleAction("book");
+                  }}
+                >
+                  {name}
+                </a>
+              );
+            }
+            return (
+              <a
+                key={href}
+                className={
+                  (!route && key === "overview") || route === key ? "selected" : ""
+                }
+                href={href}
+              >
+                {name}
+              </a>
+            );
+          })}
         </nav>
         <div className="nav-right">
           <a
@@ -84,11 +101,24 @@ export function Navbar({
       </div>
       {menu && (
         <nav className="mobile-menu" aria-label="Mobile navigation">
-          {NAV_LINKS.map(([s, r]) => (
-            <a key={r} href={"#" + r} onClick={() => menuOpen(false)}>
-              {s}
-            </a>
-          ))}
+          {NAV_LINKS.map(([s, href]) =>
+            s === "Contact" ? (
+              <a
+                key={href}
+                href="#book"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleAction("book");
+                }}
+              >
+                {s}
+              </a>
+            ) : (
+              <a key={href} href={href} onClick={() => menuOpen(false)}>
+                {s}
+              </a>
+            ),
+          )}
           <a href={buildTelUrl(CLINIC_INFO.phones[0])} onClick={() => menuOpen(false)}>
             Call {CLINIC_INFO.phones[0]}
           </a>

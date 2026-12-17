@@ -278,35 +278,33 @@ export default function About() {
 
       <section className="about-section" aria-labelledby="about-reviews-title">
         <div className="about-section-heading">
-          <span className="about-eyebrow">PATIENT FEEDBACK</span>
-          <h3 id="about-reviews-title">Patient reviews</h3>
+          <span className="about-eyebrow">GOOGLE REVIEWS</span>
+          <h3 id="about-reviews-title">Patient reviews on Google</h3>
           <p>
-            Sample cards only. Replace with patient-approved reviews and
-            verified ratings before publishing.
+            Read verified patient feedback and share your experience with Mahi
+            Dental Care on Google Maps.
           </p>
         </div>
-        <div className="about-review-grid">
-          {reviewPlaceholders.map((number) => (
-            <article className="about-review-card" key={number}>
-              <span className="about-placeholder-label">
-                REVIEW PLACEHOLDER {number}
-              </span>
-              <div
-                className="about-rating-placeholder"
-                role="img"
-                aria-label="Rating placeholder, not yet verified"
-              >
-                {Array.from({ length: 5 }, (_, index) => (
-                  <Star key={index} size={16} aria-hidden="true" />
-                ))}
-                <span>Rating pending</span>
-              </div>
-              <p>
-                “Lorem ipsum dolor sit amet, consectetur adipiscing elit.”
-              </p>
-              <strong>Patient name placeholder</strong>
-            </article>
-          ))}
+        <div className="about-review-card" style={{ maxWidth: "560px" }}>
+          <div className="about-rating-placeholder">
+            {Array.from({ length: 5 }, (_, index) => (
+              <Star key={index} size={16} aria-hidden="true" />
+            ))}
+            <span>Verified on Google Maps</span>
+          </div>
+          <p>
+            View our latest patient ratings and reviews directly on our Google
+            Business Profile.
+          </p>
+          <a
+            href={CLINIC_INFO.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn book"
+            style={{ width: "fit-content" }}
+          >
+            Read &amp; Leave Google Reviews
+          </a>
         </div>
       </section>
     </div>

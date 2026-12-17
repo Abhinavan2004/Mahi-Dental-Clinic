@@ -12,7 +12,7 @@ export function WhatsAppFloat() {
       style={{
         position: "fixed",
         right: "20px",
-        bottom: "20px",
+        bottom: "76px",
         zIndex: 60,
         display: "inline-flex",
         alignItems: "center",
