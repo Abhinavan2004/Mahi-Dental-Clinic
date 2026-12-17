@@ -257,19 +257,42 @@ export default function About() {
           </div>
           {galleryImages.length > 1 && (
             <div
-              className="about-gallery-dots"
-              role="group"
-              aria-label="Choose gallery image"
+              style={{
+                display: "flex",
+                gap: "12px",
+                overflowX: "auto",
+                padding: "8px 2px 4px",
+                scrollSnapType: "x mandatory",
+              }}
+              aria-label="Scrollable clinic images"
             >
               {galleryImages.map((image, index) => (
                 <button
                   type="button"
                   key={image.id}
-                  aria-label={`Show image ${index + 1}: ${image.title}`}
-                  aria-pressed={index === activeSlide}
-                  className={index === activeSlide ? "active" : ""}
                   onClick={() => setActiveSlide(index)}
-                />
+                  style={{
+                    flex: "0 0 auto",
+                    width: "140px",
+                    height: "90px",
+                    padding: 0,
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                    border:
+                      index === activeSlide
+                        ? "2px solid #5b46d9"
+                        : "1px solid rgba(255,255,255,0.14)",
+                    cursor: "pointer",
+                    scrollSnapAlign: "start",
+                    background: "none",
+                  }}
+                >
+                  <img
+                    src={image.imageUrl}
+                    alt={image.altText || image.title}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                  />
+                </button>
               ))}
             </div>
           )}

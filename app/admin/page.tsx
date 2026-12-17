@@ -117,6 +117,11 @@ export default function AdminPage() {
   const [galFile, setGalFile] = useState<File | null>(null);
 
   // Doctor & Clinic Settings
+  const [doctorName, setDoctorName] = useState("Dr. Jarugumalli Mahendra");
+  const [doctorQualification, setDoctorQualification] = useState("BDS, RIMS");
+  const [doctorSpecialty, setDoctorSpecialty] = useState("Implantologist");
+  const [establishedYear, setEstablishedYear] = useState("");
+  const [clinicLocation, setClinicLocation] = useState("Pileru, Andhra Pradesh");
   const [doctorBio, setDoctorBio] = useState("");
   const [doctorPhotoUrl, setDoctorPhotoUrl] = useState("");
   const [doctorPhotoFile, setDoctorPhotoFile] = useState<File | null>(null);
@@ -209,6 +214,11 @@ export default function AdminPage() {
         const d = await setRes.json();
         const cfg = (d.items || []).find((i: { id: string }) => i.id === "main");
         if (cfg) {
+          if (cfg.doctorName) setDoctorName(cfg.doctorName);
+          if (cfg.doctorQualification) setDoctorQualification(cfg.doctorQualification);
+          if (cfg.doctorSpecialty) setDoctorSpecialty(cfg.doctorSpecialty);
+          if (cfg.establishedYear) setEstablishedYear(cfg.establishedYear);
+          if (cfg.clinicLocation) setClinicLocation(cfg.clinicLocation);
           if (cfg.doctorBio) setDoctorBio(cfg.doctorBio);
           if (cfg.doctorPhotoUrl) setDoctorPhotoUrl(cfg.doctorPhotoUrl);
           if (cfg.phone1) setClinicPhone1(cfg.phone1);
@@ -271,7 +281,7 @@ export default function AdminPage() {
   async function addGalleryImage(e: React.FormEvent) {
     e.preventDefault();
     if (!user || !galFile || !galTitle.trim()) return;
-    showNotice("Uploading image to Cloudinary...");
+    showNotice("Uploading image...");
     const token = await user.getIdToken();
     const form = new FormData();
     form.append("file", galFile);
@@ -310,6 +320,55 @@ export default function AdminPage() {
       setGalFile(null);
       showNotice("Image saved.", "success");
       void loadAll(user);
+    }
+  }
+
+  async function replaceGalleryImage(item: GalleryItem, file: File) {
+    if (!user) return;
+    showNotice(`Replacing "${item.title}"...`, "info");
+    try {
+      const token = await user.getIdToken();
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", "mahidental-care/gallery");
+
+      const up = await fetch("/api/admin/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      if (!up.ok) {
+        showNotice(`Image replacement failed: ${await getRequestError(up)}`, "error");
+        return;
+      }
+      const { url, publicId } = await up.json();
+      const res = await fetch("/api/admin/data", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          collection: "gallery",
+          id: item.id,
+          data: {
+            title: item.title,
+            category: item.category,
+            imageUrl: url,
+            publicId,
+            altText: item.altText || item.title,
+            sortOrder: item.sortOrder,
+          },
+        }),
+      });
+      if (res.ok) {
+        showNotice(`"${item.title}" replaced.`, "success");
+        void loadAll(user);
+      } else {
+        showNotice("Failed to update gallery item.", "error");
+      }
+    } catch {
+      showNotice("Image replacement failed.", "error");
     }
   }
 
@@ -398,6 +457,11 @@ export default function AdminPage() {
         collection: "clinicSettings",
         id: "main",
         data: {
+          doctorName,
+          doctorQualification,
+          doctorSpecialty,
+          establishedYear,
+          clinicLocation,
           doctorBio,
           doctorPhotoUrl: photoUrl,
           phone1: clinicPhone1,
@@ -953,8 +1017,11 @@ export default function AdminPage() {
 
         {tab === "Gallery" && (
           <div style={{ display: "grid", gap: "20px" }}>
+            <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0f172a" }}>
+              Hospital Gallery
+            </h2>
             <form onSubmit={addGalleryImage} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "560px" }}>
-              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
                 <span>Title</span>
                 <input
                   style={LIGHT_INPUT}
@@ -963,18 +1030,6 @@ export default function AdminPage() {
                   onChange={(e) => setGalTitle(e.target.value)}
                   required
                 />
-              </label>
-              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-                <span>Category</span>
-                <select
-                  style={LIGHT_INPUT}
-                  value={galCategory}
-                  onChange={(e) => setGalCategory(e.target.value)}
-                >
-                  <option value="Clinic">Clinic</option>
-                  <option value="Doctor">Doctor</option>
-                  <option value="Treatment">Treatment</option>
-                </select>
               </label>
               <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
                 <span>Image (JPEG/PNG/WebP, max 5 MB)</span>
@@ -1010,21 +1065,48 @@ export default function AdminPage() {
                     style={{ width: "100%", height: "120px", objectFit: "cover", borderRadius: "8px" }}
                   />
                   <strong style={{ fontSize: "14px" }}>{g.title}</strong>
-                  <button
-                    type="button"
-                    onClick={() => setPendingGalleryDelete(g)}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: "8px",
-                      border: "1px solid #fecaca",
-                      backgroundColor: "#fef2f2",
-                      color: "#dc2626",
-                      cursor: "pointer",
-                      fontSize: "13px",
-                    }}
-                  >
-                    Delete
-                  </button>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    <label
+                      style={{
+                        flex: 1,
+                        textAlign: "center",
+                        padding: "6px 10px",
+                        borderRadius: "8px",
+                        border: "1px solid #cbd5e1",
+                        backgroundColor: "#f8fafc",
+                        color: "#0f172a",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                        fontWeight: 500,
+                      }}
+                    >
+                      Replace
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        style={{ display: "none" }}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void replaceGalleryImage(g, f);
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setPendingGalleryDelete(g)}
+                      style={{
+                        padding: "6px 12px",
+                        borderRadius: "8px",
+                        border: "1px solid #fecaca",
+                        backgroundColor: "#fef2f2",
+                        color: "#dc2626",
+                        cursor: "pointer",
+                        fontSize: "13px",
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1035,7 +1117,9 @@ export default function AdminPage() {
           !editingDoctor ? (
             <div style={{ ...CARD_STYLE, maxWidth: "600px", display: "grid", gap: "16px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <strong style={{ fontSize: "16px" }}>Dr. Jarugumalli Mahendra (BDS, RIMS)</strong>
+                <strong style={{ fontSize: "16px" }}>
+                  {doctorName} ({doctorQualification})
+                </strong>
                 <button
                   type="button"
                   onClick={() => setEditingDoctor(true)}
@@ -1056,10 +1140,15 @@ export default function AdminPage() {
               {doctorPhotoUrl && (
                 <img
                   src={doctorPhotoUrl}
-                  alt="Dr. Jarugumalli Mahendra"
+                  alt={doctorName}
                   style={{ width: "96px", height: "96px", objectFit: "cover", borderRadius: "12px" }}
                 />
               )}
+              <div style={{ display: "grid", gap: "8px", fontSize: "14px", color: "#334155" }}>
+                <div><strong>Doctor&apos;s specialty:</strong> {doctorSpecialty}</div>
+                <div><strong>Established:</strong> {establishedYear || "Year to be added"}</div>
+                <div><strong>Location:</strong> {clinicLocation}</div>
+              </div>
               <div style={{ fontSize: "14px", color: "#475569", lineHeight: 1.6 }}>
                 {doctorBio || "No biography added yet. Click Edit to add details."}
               </div>
@@ -1067,11 +1156,11 @@ export default function AdminPage() {
           ) : (
             <form onSubmit={saveSettings} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "600px" }}>
               <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-                <span>Doctor Photo (Dr. Jarugumalli Mahendra)</span>
+                <span>Doctor Photo ({doctorName})</span>
                 {doctorPhotoUrl && (
                   <img
                     src={doctorPhotoUrl}
-                    alt="Dr. Jarugumalli Mahendra"
+                    alt={doctorName}
                     style={{ width: "96px", height: "96px", objectFit: "cover", borderRadius: "12px" }}
                   />
                 )}
@@ -1082,8 +1171,53 @@ export default function AdminPage() {
                   onChange={(e) => setDoctorPhotoFile(e.target.files?.[0] || null)}
                 />
               </label>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Doctor Name</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="Dr. Jarugumalli Mahendra"
+                  value={doctorName}
+                  onChange={(e) => setDoctorName(e.target.value)}
+                />
+              </label>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Qualification</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="BDS, RIMS"
+                  value={doctorQualification}
+                  onChange={(e) => setDoctorQualification(e.target.value)}
+                />
+              </label>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Doctor&apos;s specialty</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="Implantologist"
+                  value={doctorSpecialty}
+                  onChange={(e) => setDoctorSpecialty(e.target.value)}
+                />
+              </label>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Established</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="Year to be added"
+                  value={establishedYear}
+                  onChange={(e) => setEstablishedYear(e.target.value)}
+                />
+              </label>
               <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
-                <span>Doctor Biography (Dr. Jarugumalli Mahendra, BDS, RIMS)</span>
+                <span>Location</span>
+                <input
+                  style={LIGHT_INPUT}
+                  placeholder="Pileru, Andhra Pradesh"
+                  value={clinicLocation}
+                  onChange={(e) => setClinicLocation(e.target.value)}
+                />
+              </label>
+              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+                <span>Doctor Biography</span>
                 <textarea
                   style={LIGHT_INPUT}
                   rows={4}
@@ -1246,7 +1380,7 @@ export default function AdminPage() {
       >
         <h2 id="gallery-delete-title">Delete this image?</h2>
         <p>
-          &ldquo;{pendingGalleryDelete?.title}&rdquo; and its linked Cloudinary
+          &ldquo;{pendingGalleryDelete?.title}&rdquo; and its linked
           image will be permanently deleted. This cannot be undone.
         </p>
         <div className="admin-delete-actions">
