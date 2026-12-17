@@ -603,6 +603,99 @@ a {
   padding: 44px 0 45px;
   background: #f7f7fb;
 }
+.treatment-carousel-section {
+  padding: 38px 0 42px;
+  background: #f7f7fb;
+  border-top: 1px solid #e6e4ef;
+  border-bottom: 1px solid #e6e4ef;
+}
+.treatment-carousel-heading {
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+.treatment-carousel-heading h2 {
+  color: #242338;
+}
+.treatment-carousel-heading p {
+  max-width: 520px;
+}
+.treatment-carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.treatment-carousel-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #d5d5e3;
+  border-radius: 9px;
+  background: #fff;
+  color: #413e55;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.treatment-carousel-controls button:hover:not(:disabled) {
+  border-color: #9687d4;
+  background: #eeecf9;
+}
+.treatment-carousel-controls button:focus-visible,
+.treatment-carousel-card:focus-visible {
+  outline: 3px solid #8272d8;
+  outline-offset: 3px;
+}
+.treatment-carousel-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.treatment-carousel-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-inline: clamp(21px, 4.5vw, 83px);
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.treatment-carousel-viewport::-webkit-scrollbar {
+  display: none;
+}
+.treatment-carousel-track,
+.treatment-carousel-group {
+  display: flex;
+  width: max-content;
+}
+.treatment-carousel-group {
+  gap: 14px;
+  padding-right: 14px;
+}
+.treatment-carousel-card {
+  flex: 0 0 226px;
+  width: 226px;
+  align-self: stretch;
+}
+.treatment-carousel-card .card-image {
+  aspect-ratio: 1.65;
+}
+.treatment-carousel-card .card-info {
+  min-height: 76px;
+  padding: 12px 13px;
+}
+.treatment-carousel-card .card-info small {
+  font-size: 9px;
+}
+.treatment-carousel-card .card-info h3 {
+  font-size: 16px;
+  letter-spacing: -0.035em;
+}
+.treatment-carousel-card:hover img {
+  transform: scale(1.045);
+}
 .section-head {
   display: flex;
   align-items: flex-end;
@@ -2381,6 +2474,19 @@ fieldset {
   .treatment-section {
     padding: 31px 0;
   }
+  .treatment-carousel-section {
+    padding: 30px 0 34px;
+  }
+  .treatment-carousel-heading {
+    align-items: flex-start;
+  }
+  .treatment-carousel-controls {
+    margin-left: auto;
+  }
+  .treatment-carousel-card {
+    flex-basis: min(78vw, 226px);
+    width: min(78vw, 226px);
+  }
   .section-head {
     align-items: flex-start;
     flex-wrap: wrap;
@@ -2448,6 +2554,17 @@ fieldset {
 @media (max-width: 440px) {
   .wrap {
     width: calc(100% - 32px);
+  }
+  .treatment-carousel-viewport {
+    padding-inline: 16px;
+  }
+  .treatment-carousel-group {
+    gap: 12px;
+    padding-right: 12px;
+  }
+  .treatment-carousel-card {
+    flex-basis: min(80vw, 226px);
+    width: min(80vw, 226px);
   }
   .brand {
     gap: 7px;

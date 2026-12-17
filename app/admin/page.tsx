@@ -9,6 +9,7 @@ import {
   Phone,
   Settings,
   UserRound,
+  UsersRound,
   X,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/studio/WhatsAppIcon";
@@ -23,6 +24,7 @@ import {
 } from "firebase/auth";
 import { getFirebaseAuth, hasFirebaseClientConfig } from "@/lib/firebase/client";
 import { buildTelUrl, buildWhatsAppUrl } from "@/lib/clinicInfo";
+import { PatientsPanel } from "@/components/admin/PatientsPanel";
 
 type Appointment = {
   id: string;
@@ -33,6 +35,8 @@ type Appointment = {
   preferredTime: string;
   message?: string;
   status: "Pending" | "Confirmed" | "Completed" | "Cancelled";
+  patientId?: string;
+  visitId?: string;
 };
 
 type GalleryItem = {
@@ -86,9 +90,11 @@ const CARD_STYLE: React.CSSProperties = {
 
 type Tab =
   | "Appointments"
+  | "Patients"
   | "Gallery"
   | "Doctor Profile"
   | "Clinic Settings";
+type ClinicRole = "admin" | "receptionist";
 
 type AdminNotice = {
   message: string;
@@ -103,6 +109,8 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState("");
   const [resetMsg, setResetMsg] = useState("");
   const [tab, setTab] = useState<Tab>("Appointments");
+  const [role, setRole] = useState<ClinicRole | null>(null);
+  const [checkInAppointment, setCheckInAppointment] = useState<Appointment | null>(null);
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("All");
@@ -150,6 +158,10 @@ export default function AdminPage() {
     const auth = getFirebaseAuth();
     return onAuthStateChanged(auth, (u) => {
       setUser(u);
+      if (!u) {
+        setRole(null);
+        setCheckInAppointment(null);
+      }
       if (u) void loadAll(u);
     });
   }, [configured]);
@@ -192,12 +204,19 @@ export default function AdminPage() {
     try {
       const token = await u.getIdToken();
       const headers = { Authorization: `Bearer ${token}` };
-      const [apptRes, galRes, setRes] = await Promise.all([
-        fetch("/api/appointments", { headers }),
-        fetch("/api/admin/data?collection=gallery", { headers }),
-        fetch("/api/admin/data?collection=clinicSettings", { headers }),
-      ]);
-      if ([apptRes, galRes, setRes].some((r) => r.status === 401)) {
+      const sessionRes = await fetch("/api/admin/session", { headers });
+      if (!sessionRes.ok) {
+        await signOut(getFirebaseAuth());
+        setAuthError("This account does not have active clinic staff access.");
+        return;
+      }
+      const session = await sessionRes.json();
+      const staffRole = session.role as ClinicRole;
+      setRole(staffRole);
+      if (staffRole === "receptionist") setTab("Appointments");
+
+      const apptRes = await fetch("/api/appointments", { headers });
+      if (apptRes.status === 401) {
         await signOut(getFirebaseAuth());
         setAuthError("Session expired. Please sign in again.");
         return;
@@ -205,31 +224,59 @@ export default function AdminPage() {
       if (apptRes.ok) {
         const d = await apptRes.json();
         setAppointments(d.appointments || []);
+      } else {
+        showNotice("Failed to load appointment requests.", "error");
       }
-      if (galRes.ok) {
-        const d = await galRes.json();
-        setGallery(d.items || []);
-      }
-      if (setRes.ok) {
-        const d = await setRes.json();
-        const cfg = (d.items || []).find((i: { id: string }) => i.id === "main");
-        if (cfg) {
-          if (cfg.doctorName) setDoctorName(cfg.doctorName);
-          if (cfg.doctorQualification) setDoctorQualification(cfg.doctorQualification);
-          if (cfg.doctorSpecialty) setDoctorSpecialty(cfg.doctorSpecialty);
-          if (cfg.establishedYear) setEstablishedYear(cfg.establishedYear);
-          if (cfg.clinicLocation) setClinicLocation(cfg.clinicLocation);
-          if (cfg.doctorBio) setDoctorBio(cfg.doctorBio);
-          if (cfg.doctorPhotoUrl) setDoctorPhotoUrl(cfg.doctorPhotoUrl);
-          if (cfg.phone1) setClinicPhone1(cfg.phone1);
-          if (cfg.phone2) setClinicPhone2(cfg.phone2);
-          if (cfg.workingHours) setClinicHours(cfg.workingHours);
-          if (cfg.address) setClinicAddress(cfg.address);
+
+      if (staffRole === "admin") {
+        const [galRes, setRes] = await Promise.all([
+          fetch("/api/admin/data?collection=gallery", { headers }),
+          fetch("/api/admin/data?collection=clinicSettings", { headers }),
+        ]);
+        if ([galRes, setRes].some((response) => response.status === 401)) {
+          await signOut(getFirebaseAuth());
+          setAuthError("Session expired. Please sign in again.");
+          return;
+        }
+        if (galRes.ok) {
+          const d = await galRes.json();
+          setGallery(d.items || []);
+        }
+        if (setRes.ok) {
+          const d = await setRes.json();
+          const cfg = (d.items || []).find((i: { id: string }) => i.id === "main");
+          if (cfg) {
+            if (cfg.doctorName) setDoctorName(cfg.doctorName);
+            if (cfg.doctorQualification) setDoctorQualification(cfg.doctorQualification);
+            if (cfg.doctorSpecialty) setDoctorSpecialty(cfg.doctorSpecialty);
+            if (cfg.establishedYear) setEstablishedYear(cfg.establishedYear);
+            if (cfg.clinicLocation) setClinicLocation(cfg.clinicLocation);
+            if (cfg.doctorBio) setDoctorBio(cfg.doctorBio);
+            if (cfg.doctorPhotoUrl) setDoctorPhotoUrl(cfg.doctorPhotoUrl);
+            if (cfg.phone1) setClinicPhone1(cfg.phone1);
+            if (cfg.phone2) setClinicPhone2(cfg.phone2);
+            if (cfg.workingHours) setClinicHours(cfg.workingHours);
+            if (cfg.address) setClinicAddress(cfg.address);
+          }
         }
       }
     } finally {
       setLoading(false);
     }
+  }
+
+  async function reloadAppointments() {
+    if (!user) return;
+    const token = await user.getIdToken();
+    const response = await fetch("/api/appointments", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) {
+      showNotice("Could not refresh appointments.", "error");
+      return;
+    }
+    const data = await response.json();
+    setAppointments(data.appointments || []);
   }
 
   async function handleLogin(e: React.FormEvent) {
@@ -241,7 +288,7 @@ export default function AdminPage() {
       await setPersistence(auth, browserSessionPersistence);
       await signInWithEmailAndPassword(auth, email, password);
     } catch {
-      setAuthError("Invalid admin credentials.");
+      setAuthError("Could not sign in. Check your email and password.");
     }
   }
 
@@ -545,7 +592,7 @@ export default function AdminPage() {
                 MAHIDENTAL CARE
               </span>
             </div>
-            <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 600 }}>Admin Sign-In</h1>
+            <h1 style={{ margin: 0, fontSize: "22px", fontWeight: 600 }}>Clinic Staff Sign-In</h1>
             <p style={{ margin: 0, fontSize: "13px", opacity: 0.7 }}>
               Authorized clinic staff only
             </p>
@@ -709,12 +756,18 @@ export default function AdminPage() {
               Clinic
             </div>
             {(
-              [
-                ["Appointments", CalendarDays],
-                ["Gallery", ImageIcon],
-                ["Doctor Profile", UserRound],
-                ["Clinic Settings", Settings],
-              ] as const
+              role === "receptionist"
+                ? ([
+                    ["Appointments", CalendarDays],
+                    ["Patients", UsersRound],
+                  ] as const)
+                : ([
+                    ["Appointments", CalendarDays],
+                    ["Patients", UsersRound],
+                    ["Gallery", ImageIcon],
+                    ["Doctor Profile", UserRound],
+                    ["Clinic Settings", Settings],
+                  ] as const)
             ).map(([t, Icon]) => {
               const active = tab === t;
               return (
@@ -753,7 +806,7 @@ export default function AdminPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           <div>
             <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 700, color: "#0f172a" }}>
-              Mahi Dental Care — Admin
+              Mahi Dental Care — {role === "receptionist" ? "Reception" : "Admin"}
             </h1>
             <div style={{ fontSize: "13px", color: "#64748b", marginTop: "2px" }}>
               Signed in as {user.email}
@@ -862,6 +915,18 @@ export default function AdminPage() {
           </div>
         )}
 
+        {tab === "Patients" && role && (
+          <PatientsPanel
+            user={user}
+            canManageStaff={role === "admin"}
+            appointment={checkInAppointment}
+            onAppointmentHandled={() => {
+              setCheckInAppointment(null);
+              void reloadAppointments();
+            }}
+          />
+        )}
+
         {tab === "Appointments" && (
           <div
             className="admin-appointments-panel"
@@ -956,6 +1021,33 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      {a.status !== "Cancelled" &&
+                        a.status !== "Completed" &&
+                        !a.visitId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCheckInAppointment(a);
+                            setTab("Patients");
+                          }}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "5px",
+                            padding: "7px 12px",
+                            borderRadius: "8px",
+                            border: 0,
+                            backgroundColor: "#5b46d9",
+                            color: "#ffffff",
+                            fontSize: "13px",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                          }}
+                        >
+                          <UsersRound size={14} />
+                          Check in
+                        </button>
+                      )}
                       <a
                         href={buildTelUrl(a.whatsappNumber)}
                         style={{
