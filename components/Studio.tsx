@@ -54,6 +54,7 @@ const routes: Record<string, string> = {
   about: "About Mahi Dental Care",
 };
 import { Navbar } from "./studio/Navbar";
+import { CORE_TREATMENTS } from "@/lib/coreTreatments";
 import { Footer } from "./studio/Footer";
 export default function Studio() {
   const [route, setRoute] = useState(""),
@@ -155,38 +156,35 @@ export default function Studio() {
               </a>
             </div>
             <div className="treatment-cards">
-              {featured.map((item) => {
-                const details = clinical.procedures.find(
-                  (t) => t.id === item.id,
-                )!;
-                return (
-                  <button
-                    className="treatment-card"
-                    key={item.id}
-                    onClick={() => go("procedure/" + item.id)}
-                  >
-                    <div className="card-image">
-                      <img
-                        src={item.image}
-                        alt={item.label}
-                        loading="lazy"
-                      />
-                      <span>
-                        <Box size={12} /> 3D GUIDE
-                      </span>
+              {CORE_TREATMENTS.slice(0, 4).map((item) => (
+                <button
+                  className="treatment-card"
+                  key={item.title}
+                  onClick={() =>
+                    go("procedure/" + (item.procedureId || "checkup"))
+                  }
+                >
+                  <div className="card-image">
+                    <img
+                      src={item.image || "/art/general-dentistry.png"}
+                      alt={item.title}
+                      loading="lazy"
+                    />
+                    <span>
+                      <Box size={12} /> 3D GUIDE
+                    </span>
+                  </div>
+                  <div className="card-info">
+                    <div>
+                      <small>{item.category}</small>
+                      <h3>{item.title}</h3>
                     </div>
-                    <div className="card-info">
-                      <div>
-                        <small>{details.category}</small>
-                        <h3>{item.label}</h3>
-                      </div>
-                      <i>
-                        <Play size={14} fill="currentColor" />
-                      </i>
-                    </div>
-                  </button>
-                );
-              })}
+                    <i>
+                      <Play size={14} fill="currentColor" />
+                    </i>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </section>
