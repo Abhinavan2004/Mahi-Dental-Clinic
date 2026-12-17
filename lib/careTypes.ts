@@ -11,4 +11,7 @@ export type Visit = {
   slots: { starts_at: string; dentist_id: string } | null;
 };
 
-export const treatments = CORE_TREATMENTS.map((t) => t.title);
+export const treatments = [
+  ...CORE_TREATMENTS.map((t) => t.title),
+  "General Dentistry",
+];
