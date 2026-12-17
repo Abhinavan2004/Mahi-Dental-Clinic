@@ -1,0 +1,1237 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Check,
+  FilePlus2,
+  Pencil,
+  Plus,
+  Search,
+  UserPlus,
+  UsersRound,
+} from "lucide-react";
+import {
+  sendPasswordResetEmail,
+  type User,
+} from "firebase/auth";
+import { CORE_TREATMENTS } from "@/lib/coreTreatments";
+import { getFirebaseAuth } from "@/lib/firebase/client";
+
+type Patient = {
+  id: string;
+  patientCode: string;
+  fullName: string;
+  mobileNumber: string;
+  dateOfBirth?: string;
+  gender?: string;
+  address?: string;
+  createdAt?: string | null;
+};
+
+type Visit = {
+  id: string;
+  patientId: string;
+  appointmentId?: string;
+  visitDate: string;
+  visitType: "Walk-in" | "Appointment";
+  treatment: string;
+  treatmentOption?: string;
+  visitNotes?: string;
+  visitStatus: "Waiting" | "In Consultation" | "Completed" | "Cancelled";
+  followUpRequired: boolean;
+  nextVisitDate?: string;
+  followUpInstructions?: string;
+  followUpStatus?: "Scheduled" | "Visited" | "Missed" | "Cancelled" | null;
+  patient?: Patient;
+};
+
+type StaffMember = {
+  id: string;
+  name: string;
+  email: string;
+  role: "receptionist";
+  active: boolean;
+};
+
+type AppointmentCheckIn = {
+  id: string;
+  patientName: string;
+  whatsappNumber: string;
+  serviceName: string;
+  preferredDate: string;
+  preferredTime: string;
+  status: string;
+};
+
+type PatientFormValues = {
+  fullName: string;
+  mobileNumber: string;
+  dateOfBirth: string;
+  gender: string;
+  address: string;
+};
+
+type ApiError = Error & { status?: number; data?: Record<string, unknown> };
+
+const EMPTY_FORM: PatientFormValues = {
+  fullName: "",
+  mobileNumber: "",
+  dateOfBirth: "",
+  gender: "",
+  address: "",
+};
+
+const PANEL: React.CSSProperties = {
+  backgroundColor: "#ffffff",
+  border: "1px solid #e2e8f0",
+  borderRadius: "16px",
+  padding: "20px",
+  boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
+};
+
+const INPUT: React.CSSProperties = {
+  width: "100%",
+  padding: "10px 12px",
+  borderRadius: "10px",
+  border: "1px solid #cbd5e1",
+  backgroundColor: "#ffffff",
+  color: "#0f172a",
+  fontSize: "14px",
+};
+
+const PRIMARY_BUTTON: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "7px",
+  padding: "9px 14px",
+  border: 0,
+  borderRadius: "9px",
+  background: "#5b46d9",
+  color: "#ffffff",
+  fontSize: "13px",
+  fontWeight: 600,
+  cursor: "pointer",
+};
+
+const SECONDARY_BUTTON: React.CSSProperties = {
+  ...PRIMARY_BUTTON,
+  border: "1px solid #cbd5e1",
+  background: "#ffffff",
+  color: "#334155",
+};
+
+async function requestJson<T>(
+  user: User,
+  url: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const token = await user.getIdToken();
+  const response = await fetch(url, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...init.headers,
+    },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(
+      typeof data.error === "string" ? data.error : `Request failed (${response.status})`,
+    ) as ApiError;
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+  return data as T;
+}
+
+function mobileDigits(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits.length > 10 && digits.startsWith("91")
+    ? digits.slice(-10)
+    : digits;
+}
+
+function indiaToday() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function PatientForm({
+  values,
+  saving,
+  submitLabel,
+  onChange,
+  onSubmit,
+  onCancel,
+}: {
+  values: PatientFormValues;
+  saving: boolean;
+  submitLabel: string;
+  onChange: (values: PatientFormValues) => void;
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onCancel: () => void;
+}) {
+  const field = (
+    key: keyof PatientFormValues,
+    label: string,
+    options: { required?: boolean; type?: string; maxLength?: number } = {},
+  ) => (
+    <label key={key} style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+      <span>{label}{options.required ? " *" : ""}</span>
+      <input
+        style={INPUT}
+        type={options.type || "text"}
+        required={options.required}
+        maxLength={options.maxLength}
+        max={key === "dateOfBirth" ? indiaToday() : undefined}
+        value={values[key]}
+        onChange={(event) => onChange({ ...values, [key]: event.target.value })}
+      />
+    </label>
+  );
+
+  return (
+    <form onSubmit={onSubmit} style={{ ...PANEL, display: "grid", gap: "14px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px" }}>
+        {field("fullName", "Full name", { required: true, maxLength: 100 })}
+        <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+          <span>Mobile number *</span>
+          <input
+            style={INPUT}
+            type="tel"
+            inputMode="numeric"
+            pattern="[0-9]{10}"
+            maxLength={10}
+            required
+            value={values.mobileNumber}
+            onChange={(event) =>
+              onChange({
+                ...values,
+                mobileNumber: mobileDigits(event.target.value).slice(0, 10),
+              })
+            }
+          />
+          <small style={{ color: "#64748b" }}>Enter 10 digits, without +91.</small>
+        </label>
+        {field("dateOfBirth", "Date of birth (optional)", {
+          type: "date",
+        })}
+        <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+          <span>Gender (optional)</span>
+          <select
+            style={INPUT}
+            value={values.gender}
+            onChange={(event) => onChange({ ...values, gender: event.target.value })}
+          >
+            <option value="">Not specified</option>
+            <option>Female</option>
+            <option>Male</option>
+            <option>Other</option>
+            <option>Prefer not to say</option>
+          </select>
+        </label>
+        <label style={{ gridColumn: "1 / -1", display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+          <span>Address (optional)</span>
+          <textarea
+            style={INPUT}
+            rows={2}
+            maxLength={500}
+            value={values.address}
+            onChange={(event) => onChange({ ...values, address: event.target.value })}
+          />
+        </label>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+        <button type="submit" disabled={saving} style={PRIMARY_BUTTON}>
+          <Check size={15} /> {saving ? "Saving…" : submitLabel}
+        </button>
+        <button type="button" onClick={onCancel} style={SECONDARY_BUTTON}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+function VisitCard({
+  visit,
+  user,
+  onUpdated,
+  notify,
+}: {
+  visit: Visit;
+  user: User;
+  onUpdated: () => void;
+  notify: (message: string, success?: boolean) => void;
+}) {
+  const [visitStatus, setVisitStatus] = useState(visit.visitStatus);
+  const [followUpRequired, setFollowUpRequired] = useState(visit.followUpRequired);
+  const [nextVisitDate, setNextVisitDate] = useState(visit.nextVisitDate || "");
+  const [instructions, setInstructions] = useState(visit.followUpInstructions || "");
+  const [followUpStatus, setFollowUpStatus] = useState(visit.followUpStatus || "Scheduled");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setVisitStatus(visit.visitStatus);
+    setFollowUpRequired(visit.followUpRequired);
+    setNextVisitDate(visit.nextVisitDate || "");
+    setInstructions(visit.followUpInstructions || "");
+    setFollowUpStatus(visit.followUpStatus || "Scheduled");
+  }, [visit]);
+
+  async function saveVisitStatus() {
+    setSaving(true);
+    try {
+      await requestJson(user, `/api/visits/${encodeURIComponent(visit.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ visitStatus }),
+      });
+      notify("Visit updated.");
+      onUpdated();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Could not update the visit.", false);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveFollowUp() {
+    setSaving(true);
+    try {
+      await requestJson(user, `/api/visits/${encodeURIComponent(visit.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          followUpRequired,
+          nextVisitDate: followUpRequired ? nextVisitDate : "",
+          followUpInstructions: followUpRequired ? instructions : "",
+        }),
+      });
+      notify("Follow-up instructions saved.");
+      onUpdated();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Could not save follow-up.", false);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function updateFollowUpStatus(status: string) {
+    setSaving(true);
+    try {
+      await requestJson(user, `/api/visits/${encodeURIComponent(visit.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ followUpStatus: status }),
+      });
+      setFollowUpStatus(status as typeof followUpStatus);
+      notify("Follow-up status updated.");
+      onUpdated();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Could not update follow-up.", false);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <article style={{ ...PANEL, display: "grid", gap: "12px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+        <div>
+          <strong>{new Date(visit.visitDate).toLocaleString()}</strong>
+          <div style={{ marginTop: "3px", color: "#64748b", fontSize: "13px" }}>
+            Visit ID {visit.id} · {visit.visitType} · {visit.treatment}
+            {visit.appointmentId ? ` · Appointment ${visit.appointmentId}` : ""}
+          </div>
+          {visit.visitNotes && (
+            <div style={{ marginTop: "5px", color: "#475569", fontSize: "13px" }}>
+              Admin note: {visit.visitNotes}
+            </div>
+          )}
+        </div>
+        <span style={{ color: "#64748b", fontSize: "12px" }}>
+          Follow-up: {visit.followUpStatus || "Not required"}
+        </span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "12px" }}>
+        <label style={{ display: "grid", gap: "5px", color: "#334155", fontSize: "13px" }}>
+          <span>Visit status</span>
+          <select style={INPUT} value={visitStatus} onChange={(event) => setVisitStatus(event.target.value as typeof visitStatus)}>
+            {["Waiting", "In Consultation", "Completed", "Cancelled"].map((status) => <option key={status}>{status}</option>)}
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: "5px", color: "#334155", fontSize: "13px" }}>
+          <span>Doctor advised follow-up?</span>
+          <select
+            style={INPUT}
+            value={followUpRequired ? "yes" : "no"}
+            onChange={(event) => setFollowUpRequired(event.target.value === "yes")}
+          >
+            <option value="no">No follow-up required</option>
+            <option value="yes">Follow-up required</option>
+          </select>
+        </label>
+        {followUpRequired && (
+          <>
+            <label style={{ display: "grid", gap: "5px", color: "#334155", fontSize: "13px" }}>
+              <span>Next visit date *</span>
+              <input
+                style={INPUT}
+                type="date"
+                min={indiaToday()}
+                required
+                value={nextVisitDate}
+                onChange={(event) => setNextVisitDate(event.target.value)}
+              />
+            </label>
+            <label style={{ display: "grid", gap: "5px", color: "#334155", fontSize: "13px" }}>
+              <span>Follow-up instructions (optional)</span>
+              <input
+                style={INPUT}
+                maxLength={500}
+                value={instructions}
+                onChange={(event) => setInstructions(event.target.value)}
+              />
+            </label>
+            {visit.followUpStatus && (
+              <label style={{ display: "grid", gap: "5px", color: "#334155", fontSize: "13px" }}>
+                <span>Follow-up status</span>
+                <select
+                  style={INPUT}
+                  value={followUpStatus}
+                  onChange={(event) => void updateFollowUpStatus(event.target.value)}
+                  disabled={saving || followUpStatus === "Visited"}
+                >
+                  {["Scheduled", "Missed", "Cancelled", ...(followUpStatus === "Visited" ? ["Visited"] : [])].map((status) => (
+                    <option
+                      key={status}
+                      disabled={
+                        status === "Missed" &&
+                        followUpStatus !== "Missed" &&
+                        Boolean(visit.nextVisitDate) &&
+                        visit.nextVisitDate! >= indiaToday()
+                      }
+                    >
+                      {status}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </>
+        )}
+      </div>
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <button type="button" disabled={saving} style={SECONDARY_BUTTON} onClick={() => void saveVisitStatus()}>
+          {saving ? "Saving…" : "Save visit status"}
+        </button>
+        <button type="button" disabled={saving} style={SECONDARY_BUTTON} onClick={() => void saveFollowUp()}>
+          {saving ? "Saving…" : "Save follow-up"}
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export function PatientsPanel({
+  user,
+  canManageStaff,
+  appointment,
+  onAppointmentHandled,
+}: {
+  user: User;
+  canManageStaff: boolean;
+  appointment: AppointmentCheckIn | null;
+  onAppointmentHandled: () => void;
+}) {
+  const [section, setSection] = useState<"directory" | "followups" | "staff">("directory");
+  const [query, setQuery] = useState("");
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [visits, setVisits] = useState<Visit[]>([]);
+  const [followUps, setFollowUps] = useState<Visit[]>([]);
+  const [staff, setStaff] = useState<StaffMember[]>([]);
+  const [followUpFilter, setFollowUpFilter] = useState<"Today" | "Upcoming" | "Overdue / Missed" | "All">("Today");
+  const [patientForm, setPatientForm] = useState<PatientFormValues>(EMPTY_FORM);
+  const [editingPatient, setEditingPatient] = useState(false);
+  const [showRegistration, setShowRegistration] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [visitFormOpen, setVisitFormOpen] = useState(false);
+  const [visitTreatment, setVisitTreatment] = useState(CORE_TREATMENTS[0].title);
+  const [visitOtherTreatment, setVisitOtherTreatment] = useState("");
+  const [visitNotes, setVisitNotes] = useState("");
+  const [visiting, setVisiting] = useState(false);
+  const [staffName, setStaffName] = useState("");
+  const [staffEmail, setStaffEmail] = useState("");
+  const [staffLoading, setStaffLoading] = useState(false);
+
+  const inform = (text: string, success = true) => setMessage({ text, error: !success });
+
+  async function loadPatients(
+    search = query,
+    cursor?: string | null,
+    append = false,
+  ) {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set("q", search.trim());
+      if (cursor) params.set("cursor", cursor);
+      const data = await requestJson<{ patients: Patient[] }>(
+        user,
+        `/api/patients${params.size ? `?${params}` : ""}`,
+      );
+      setPatients((current) => append ? [...current, ...data.patients] : data.patients);
+      setNextCursor(
+        "nextCursor" in data && typeof data.nextCursor === "string"
+          ? data.nextCursor
+          : null,
+      );
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not load patients.", false);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function openPatient(patient: Patient | string) {
+    const id = typeof patient === "string" ? patient : patient.id;
+    setLoading(true);
+    setMessage(null);
+    try {
+      const data = await requestJson<{ patient: Patient; visits: Visit[] }>(
+        user,
+        `/api/patients/${encodeURIComponent(id)}`,
+      );
+      setSelectedPatient(data.patient);
+      setVisits(data.visits);
+      setEditingPatient(false);
+      setShowRegistration(false);
+      setVisitFormOpen(false);
+      setSection("directory");
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not load patient profile.", false);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadFollowUps() {
+    setLoading(true);
+    try {
+      const data = await requestJson<{ visits: Visit[] }>(
+        user,
+        "/api/visits?view=followups",
+      );
+      setFollowUps(data.visits);
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not load follow-ups.", false);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadStaff() {
+    setStaffLoading(true);
+    try {
+      const data = await requestJson<{ staff: StaffMember[] }>(user, "/api/admin/staff");
+      setStaff(data.staff);
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not load staff.", false);
+    } finally {
+      setStaffLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (section !== "directory" || selectedPatient || showRegistration) return;
+    const timer = window.setTimeout(() => void loadPatients(query), query ? 250 : 0);
+    return () => window.clearTimeout(timer);
+  }, [section, query, selectedPatient, showRegistration, user]);
+
+  useEffect(() => {
+    if (section === "followups") void loadFollowUps();
+    if (section === "staff" && canManageStaff) void loadStaff();
+  }, [section, canManageStaff, user]);
+
+  useEffect(() => {
+    if (!appointment) return;
+    setSection("directory");
+    setSelectedPatient(null);
+    setShowRegistration(false);
+    setQuery(mobileDigits(appointment.whatsappNumber));
+    setNextCursor(null);
+    const appointmentTreatment = CORE_TREATMENTS.find(
+      (treatment) => treatment.title === appointment.serviceName,
+    );
+    setVisitTreatment(appointmentTreatment ? appointment.serviceName : "Other");
+    setVisitOtherTreatment(
+      appointmentTreatment ? "" : appointment.serviceName.slice(0, 120),
+    );
+    setPatientForm({
+      ...EMPTY_FORM,
+      fullName: appointment.patientName,
+      mobileNumber: mobileDigits(appointment.whatsappNumber),
+    });
+  }, [appointment]);
+
+  async function savePatient(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setMessage(null);
+    const method = editingPatient ? "PATCH" : "POST";
+    const url = editingPatient && selectedPatient
+      ? `/api/patients/${encodeURIComponent(selectedPatient.id)}`
+      : "/api/patients";
+    try {
+      const data = await requestJson<{ patient?: Patient }>(user, url, {
+        method,
+        body: JSON.stringify({
+          ...patientForm,
+          mobileNumber: mobileDigits(patientForm.mobileNumber),
+        }),
+      });
+      const patient = data.patient || selectedPatient;
+      if (!patient) throw new Error("The patient was saved but could not be opened.");
+      if (appointment && !editingPatient) {
+        await createAppointmentVisit(patient.id);
+        onAppointmentHandled();
+      }
+      inform(editingPatient ? "Patient details updated." : "Patient registered.");
+      await openPatient(patient);
+    } catch (error) {
+      const apiError = error as ApiError;
+      const possibleMatch = apiError.data?.patient as Patient | undefined;
+      if (apiError.status === 409 && possibleMatch?.id) {
+        setMessage({
+          text: `${apiError.message} A possible match is shown below.`,
+          error: true,
+        });
+        setPatients([possibleMatch]);
+      } else {
+        inform(error instanceof Error ? error.message : "Could not save patient.", false);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function createAppointmentVisit(patientId: string) {
+    if (!appointment) return;
+    await requestJson(user, "/api/visits", {
+      method: "POST",
+      body: JSON.stringify({
+        patientId,
+        appointmentId: appointment.id,
+        visitType: "Appointment",
+        treatment: visitTreatment,
+        otherTreatment: visitTreatment === "Other"
+          ? (visitOtherTreatment || appointment.serviceName).slice(0, 120)
+          : "",
+      }),
+    });
+  }
+
+  async function addVisit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedPatient) return;
+    setVisiting(true);
+    try {
+      if (appointment) {
+        await createAppointmentVisit(selectedPatient.id);
+        onAppointmentHandled();
+      } else {
+        await requestJson(user, "/api/visits", {
+          method: "POST",
+          body: JSON.stringify({
+            patientId: selectedPatient.id,
+            visitType: "Walk-in",
+            treatment: visitTreatment,
+            otherTreatment: visitTreatment === "Other" ? visitOtherTreatment : "",
+            visitNotes,
+          }),
+        });
+      }
+      inform("Visit created.");
+      setVisitFormOpen(false);
+      setVisitNotes("");
+      setVisitOtherTreatment("");
+      await openPatient(selectedPatient.id);
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not create the visit.", false);
+    } finally {
+      setVisiting(false);
+    }
+  }
+
+  async function markFollowUpMissed(visit: Visit) {
+    try {
+      await requestJson(user, `/api/visits/${encodeURIComponent(visit.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ followUpStatus: "Missed" }),
+      });
+      inform("Follow-up marked as missed.");
+      await loadFollowUps();
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not update follow-up.", false);
+    }
+  }
+
+  async function recordReturnVisit(visit: Visit) {
+    if (!visit.patientId) return;
+    setSelectedPatient(visit.patient || null);
+    setVisitFormOpen(true);
+    setVisitTreatment(CORE_TREATMENTS[0].title);
+    setReturnVisit(visit);
+    await openPatient(visit.patientId);
+    setVisitFormOpen(true);
+  }
+
+  const [returnVisit, setReturnVisit] = useState<Visit | null>(null);
+
+  async function addReturnVisit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedPatient || !returnVisit) return;
+    setVisiting(true);
+    try {
+      await requestJson(user, "/api/visits", {
+        method: "POST",
+        body: JSON.stringify({
+          patientId: selectedPatient.id,
+          visitType: "Walk-in",
+          treatment: visitTreatment,
+          otherTreatment: visitTreatment === "Other" ? visitOtherTreatment : "",
+          visitNotes,
+          previousFollowUpVisitId: returnVisit.id,
+        }),
+      });
+      inform("Return visit recorded; the previous follow-up is now marked visited.");
+      setReturnVisit(null);
+      setVisitFormOpen(false);
+      setVisitNotes("");
+      setVisitOtherTreatment("");
+      await openPatient(selectedPatient.id);
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not record the return visit.", false);
+    } finally {
+      setVisiting(false);
+    }
+  }
+
+  async function createStaff(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStaffLoading(true);
+    try {
+      await requestJson(user, "/api/admin/staff", {
+        method: "POST",
+        body: JSON.stringify({ name: staffName, email: staffEmail }),
+      });
+      let resetSent = true;
+      try {
+        await sendPasswordResetEmail(getFirebaseAuth(), staffEmail.trim());
+      } catch {
+        resetSent = false;
+      }
+      setStaffName("");
+      setStaffEmail("");
+      inform(
+        resetSent
+          ? `Receptionist created. A password setup email was sent to ${staffEmail.trim()}.`
+          : `Receptionist created, but the password setup email could not be sent. Use Send password setup email below.`,
+        resetSent,
+      );
+      await loadStaff();
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not create receptionist.", false);
+    } finally {
+      setStaffLoading(false);
+    }
+  }
+
+  async function toggleStaff(member: StaffMember) {
+    setStaffLoading(true);
+    try {
+      await requestJson(user, "/api/admin/staff", {
+        method: "PATCH",
+        body: JSON.stringify({ id: member.id, active: !member.active }),
+      });
+      inform(member.active ? "Receptionist access disabled." : "Receptionist access enabled.");
+      await loadStaff();
+    } catch (error) {
+      inform(error instanceof Error ? error.message : "Could not update staff access.", false);
+    } finally {
+      setStaffLoading(false);
+    }
+  }
+
+  async function sendResetEmail(email: string) {
+    try {
+      await sendPasswordResetEmail(getFirebaseAuth(), email);
+      inform(`Password setup email sent to ${email}.`);
+    } catch (error) {
+      inform(error instanceof Error ? error.message : `Could not send setup email to ${email}.`, false);
+    }
+  }
+
+  const filteredFollowUps = useMemo(() => {
+    const today = indiaToday();
+    return followUps.filter((visit) => {
+      const overdue = visit.followUpStatus === "Missed" ||
+        (visit.followUpStatus === "Scheduled" && Boolean(visit.nextVisitDate) && visit.nextVisitDate! < today);
+      if (followUpFilter === "Today") {
+        return visit.followUpStatus === "Scheduled" && visit.nextVisitDate === today;
+      }
+      if (followUpFilter === "Upcoming") {
+        return visit.followUpStatus === "Scheduled" && Boolean(visit.nextVisitDate) && visit.nextVisitDate! > today;
+      }
+      if (followUpFilter === "Overdue / Missed") return overdue;
+      return true;
+    });
+  }, [followUps, followUpFilter]);
+
+  function showPatientDetails(patient: Patient) {
+    setPatientForm({
+      fullName: patient.fullName || "",
+      mobileNumber: patient.mobileNumber || "",
+      dateOfBirth: patient.dateOfBirth || "",
+      gender: patient.gender || "",
+      address: patient.address || "",
+    });
+    setEditingPatient(true);
+  }
+
+  function backToDirectory() {
+    setSelectedPatient(null);
+    setVisits([]);
+    setEditingPatient(false);
+    setVisitFormOpen(false);
+    setReturnVisit(null);
+    setShowRegistration(false);
+    setMessage(null);
+    if (appointment) setQuery(mobileDigits(appointment.whatsappNumber));
+  }
+
+  return (
+    <section style={{ display: "grid", gap: "16px", minWidth: 0 }}>
+      <header style={{ ...PANEL, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: "19px", color: "#0f172a" }}>Patients</h2>
+          <p style={{ margin: "5px 0 0", color: "#64748b", fontSize: "13px" }}>
+            One profile per patient, with a separate record for every visit.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          {([
+            ["directory", "Patient directory", UsersRound],
+            ["followups", "Upcoming follow-ups", CalendarDays],
+            ...(canManageStaff ? [["staff", "Staff access", UserPlus] as const] : []),
+          ] as const).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                setSection(key);
+                setSelectedPatient(null);
+                setShowRegistration(false);
+                setMessage(null);
+              }}
+              style={{
+                ...((section === key) ? PRIMARY_BUTTON : SECONDARY_BUTTON),
+                borderRadius: "999px",
+              }}
+            >
+              <Icon size={15} /> {label}
+            </button>
+          ))}
+          {nextCursor && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void loadPatients("", nextCursor, true)}
+              style={{ ...SECONDARY_BUTTON, justifySelf: "center" }}
+            >
+              {loading ? "Loading…" : "Load more patients"}
+            </button>
+          )}
+        </div>
+      </header>
+
+      {message && (
+        <div role={message.error ? "alert" : "status"} style={{
+          ...PANEL,
+          padding: "12px 16px",
+          color: message.error ? "#b91c1c" : "#166534",
+          background: message.error ? "#fef2f2" : "#f0fdf4",
+          borderColor: message.error ? "#fecaca" : "#bbf7d0",
+        }}>
+          {message.text}
+        </div>
+      )}
+
+      {section === "directory" && (
+        selectedPatient ? (
+          <div style={{ display: "grid", gap: "14px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
+              <button type="button" style={SECONDARY_BUTTON} onClick={backToDirectory}>
+                <ArrowLeft size={15} /> Back to patients
+              </button>
+              {!editingPatient && (
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <button type="button" style={SECONDARY_BUTTON} onClick={() => showPatientDetails(selectedPatient)}>
+                    <Pencil size={15} /> Edit details
+                  </button>
+                  <button type="button" style={PRIMARY_BUTTON} onClick={() => {
+                    setVisitFormOpen((open) => !open);
+                    setReturnVisit(null);
+                    if (appointment) {
+                      const appointmentTreatment = CORE_TREATMENTS.find(
+                        (treatment) => treatment.title === appointment.serviceName,
+                      );
+                      setVisitTreatment(appointmentTreatment ? appointment.serviceName : "Other");
+                      setVisitOtherTreatment(
+                        appointmentTreatment ? "" : appointment.serviceName.slice(0, 120),
+                      );
+                    } else {
+                      setVisitTreatment(CORE_TREATMENTS[0].title);
+                      setVisitOtherTreatment("");
+                    }
+                  }}>
+                    <FilePlus2 size={15} /> Add new visit
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {editingPatient ? (
+              <PatientForm
+                values={patientForm}
+                saving={saving}
+                submitLabel="Save patient details"
+                onChange={setPatientForm}
+                onSubmit={savePatient}
+                onCancel={() => setEditingPatient(false)}
+              />
+            ) : (
+              <>
+                <article style={{ ...PANEL, display: "grid", gap: "12px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                    <div>
+                      <div style={{ color: "#64748b", fontSize: "12px", fontWeight: 700, letterSpacing: ".06em" }}>
+                        PATIENT ID · {selectedPatient.patientCode}
+                      </div>
+                      <h3 style={{ margin: "7px 0 4px", fontSize: "22px", color: "#0f172a" }}>
+                        {selectedPatient.fullName}
+                      </h3>
+                    </div>
+                    <a href={`tel:+91${selectedPatient.mobileNumber}`} style={{ color: "#4f46e5", fontSize: "14px", alignSelf: "center" }}>
+                      +91 {selectedPatient.mobileNumber}
+                    </a>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px", color: "#475569", fontSize: "13px" }}>
+                    <div><strong>Date of birth:</strong> {selectedPatient.dateOfBirth || "Not provided"}</div>
+                    <div><strong>Gender:</strong> {selectedPatient.gender || "Not provided"}</div>
+                    <div><strong>Address:</strong> {selectedPatient.address || "Not provided"}</div>
+                  </div>
+                </article>
+
+                {visitFormOpen && (
+                  <form onSubmit={returnVisit ? addReturnVisit : addVisit} style={{ ...PANEL, display: "grid", gap: "12px" }}>
+                    <strong>{appointment ? "Check in from appointment" : returnVisit ? "Record follow-up return visit" : "New walk-in visit"}</strong>
+                    {appointment && (
+                      <div style={{ padding: "10px 12px", borderRadius: "9px", background: "#f8fafc", color: "#475569", fontSize: "13px" }}>
+                        {appointment.patientName} · {appointment.preferredDate} {appointment.preferredTime} · {appointment.serviceName}
+                      </div>
+                    )}
+                    <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+                      <span>Reason / treatment *</span>
+                      <select
+                        style={INPUT}
+                        value={visitTreatment}
+                        onChange={(event) => setVisitTreatment(event.target.value)}
+                        required
+                      >
+                        {CORE_TREATMENTS.map((treatment) => <option key={treatment.title}>{treatment.title}</option>)}
+                        <option value="Other">Other</option>
+                      </select>
+                    </label>
+                    {visitTreatment === "Other" && (
+                      <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+                        <span>Other reason *</span>
+                        <input
+                          style={INPUT}
+                          maxLength={120}
+                          required
+                          value={visitOtherTreatment}
+                          onChange={(event) => setVisitOtherTreatment(event.target.value)}
+                        />
+                      </label>
+                    )}
+                    <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+                      <span>Administrative note (optional; do not enter clinical details)</span>
+                      <textarea
+                        style={INPUT}
+                        rows={2}
+                        maxLength={500}
+                        value={visitNotes}
+                        onChange={(event) => setVisitNotes(event.target.value)}
+                      />
+                    </label>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <button type="submit" disabled={visiting} style={PRIMARY_BUTTON}>
+                        <Check size={15} /> {visiting ? "Creating…" : appointment ? "Check in & create visit" : "Create visit"}
+                      </button>
+                      <button type="button" style={SECONDARY_BUTTON} onClick={() => {
+                        setVisitFormOpen(false);
+                        setReturnVisit(null);
+                      }}>Cancel</button>
+                    </div>
+                  </form>
+                )}
+
+                <div style={{ display: "grid", gap: "10px" }}>
+                  <h3 style={{ margin: "4px 0 0", color: "#0f172a" }}>Visit history ({visits.length})</h3>
+                  {visits.length === 0 ? (
+                    <div style={{ ...PANEL, color: "#64748b" }}>No visits recorded for this patient yet.</div>
+                  ) : visits.map((visit) => (
+                    <VisitCard
+                      key={visit.id}
+                      visit={visit}
+                      user={user}
+                      onUpdated={() => void openPatient(selectedPatient)}
+                      notify={inform}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        ) : showRegistration ? (
+          <div style={{ display: "grid", gap: "12px" }}>
+            <button type="button" style={{ ...SECONDARY_BUTTON, justifySelf: "start" }} onClick={() => setShowRegistration(false)}>
+              <ArrowLeft size={15} /> Back to directory
+            </button>
+            <div style={{ ...PANEL }}>
+              <strong>{appointment ? "Register patient and check in" : "Register new patient"}</strong>
+              <p style={{ margin: "6px 0 0", color: "#64748b", fontSize: "13px" }}>
+                Search by mobile or Patient ID first. A matching mobile number cannot be registered twice.
+              </p>
+            </div>
+            <PatientForm
+              values={patientForm}
+              saving={saving}
+              submitLabel={appointment ? "Register & check in" : "Register patient"}
+              onChange={setPatientForm}
+              onSubmit={savePatient}
+              onCancel={() => setShowRegistration(false)}
+            />
+          </div>
+        ) : (
+          <div style={{ display: "grid", gap: "12px" }}>
+            {appointment && (
+              <div style={{ ...PANEL, display: "flex", gap: "10px", alignItems: "flex-start", background: "#eef2ff", borderColor: "#c7d2fe" }}>
+                <CalendarDays size={18} color="#4f46e5" />
+                <div>
+                  <strong>Appointment check-in</strong>
+                  <div style={{ marginTop: "4px", color: "#475569", fontSize: "13px" }}>
+                    {appointment.patientName} · {appointment.whatsappNumber} · {appointment.preferredDate} at {appointment.preferredTime}
+                  </div>
+                  <div style={{ marginTop: "4px", color: "#475569", fontSize: "13px" }}>
+                    Search for the existing patient or register a new profile before creating the visit.
+                  </div>
+                </div>
+              </div>
+            )}
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <label style={{ position: "relative", flex: "1 1 260px" }}>
+                <Search size={16} style={{ position: "absolute", left: "12px", top: "12px", color: "#64748b" }} />
+                <input
+                  type="search"
+                  placeholder="Search name, 10-digit mobile, or Patient ID"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setNextCursor(null);
+                  }}
+                  style={{ ...INPUT, paddingLeft: "36px" }}
+                />
+              </label>
+              {!appointment && (
+                <button type="button" style={PRIMARY_BUTTON} onClick={() => {
+                  setPatientForm(EMPTY_FORM);
+                  setShowRegistration(true);
+                }}>
+                  <Plus size={16} /> Register new patient
+                </button>
+              )}
+              {appointment && (
+                <button type="button" style={PRIMARY_BUTTON} onClick={() => setShowRegistration(true)}>
+                  <UserPlus size={16} /> Register &amp; check in
+                </button>
+              )}
+            </div>
+            {loading ? (
+              <div style={{ ...PANEL, color: "#64748b" }}>Loading patients…</div>
+            ) : patients.length === 0 ? (
+              <div style={{ ...PANEL, color: "#64748b" }}>No patient records found.</div>
+            ) : (
+              <div style={{ display: "grid", gap: "8px" }}>
+                {patients.map((patient) => (
+                  <button
+                    key={patient.id}
+                    type="button"
+                    onClick={() => void openPatient(patient)}
+                    style={{
+                      ...PANEL,
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "12px",
+                      textAlign: "left",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span>
+                      <strong style={{ display: "block", color: "#0f172a" }}>{patient.fullName}</strong>
+                      <span style={{ display: "block", marginTop: "4px", color: "#64748b", fontSize: "13px" }}>
+                        {patient.patientCode} · +91 {patient.mobileNumber}
+                      </span>
+                    </span>
+                    {appointment && (
+                      <span style={{ ...PRIMARY_BUTTON, flexShrink: 0 }}>
+                        <Check size={14} /> Select patient
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      )}
+
+      {section === "followups" && (
+        <div style={{ display: "grid", gap: "12px" }}>
+          <div style={{ ...PANEL, display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
+            <div>
+              <strong>Follow-up register</strong>
+              <div style={{ marginTop: "4px", color: "#64748b", fontSize: "13px" }}>
+                Overdue visits remain Scheduled until staff verifies and marks them Missed.
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+              {(["Today", "Upcoming", "Overdue / Missed", "All"] as const).map((filter) => (
+                <button key={filter} type="button" onClick={() => setFollowUpFilter(filter)} style={{
+                  ...((followUpFilter === filter) ? PRIMARY_BUTTON : SECONDARY_BUTTON),
+                  borderRadius: "999px",
+                }}>{filter}</button>
+              ))}
+            </div>
+          </div>
+          {loading ? (
+            <div style={{ ...PANEL, color: "#64748b" }}>Loading follow-ups…</div>
+          ) : filteredFollowUps.length === 0 ? (
+            <div style={{ ...PANEL, color: "#64748b" }}>No follow-ups in this view.</div>
+          ) : filteredFollowUps.map((visit) => {
+            const overdue = visit.followUpStatus === "Missed" ||
+              (visit.followUpStatus === "Scheduled" && Boolean(visit.nextVisitDate) && visit.nextVisitDate! < indiaToday());
+            return (
+              <article key={visit.id} style={{ ...PANEL, display: "grid", gap: "10px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
+                  <div>
+                    <strong>{visit.patient?.fullName || "Patient record unavailable"}</strong>
+                    <div style={{ marginTop: "4px", color: "#64748b", fontSize: "13px" }}>
+                      {visit.patient?.patientCode || visit.patientId} · {visit.patient?.mobileNumber ? `+91 ${visit.patient.mobileNumber}` : "No mobile"}
+                    </div>
+                  </div>
+                  <strong style={{ color: overdue ? "#b91c1c" : "#4f46e5" }}>
+                    {visit.nextVisitDate} · {visit.followUpStatus}{overdue && visit.followUpStatus === "Scheduled" ? " (Overdue)" : ""}
+                  </strong>
+                </div>
+                <div style={{ color: "#475569", fontSize: "13px" }}>
+                  Follow-up for: {visit.treatment}
+                  {visit.followUpInstructions ? ` · ${visit.followUpInstructions}` : ""}
+                </div>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <button type="button" style={SECONDARY_BUTTON} onClick={() => {
+                    if (visit.patient) void openPatient(visit.patient);
+                    else inform("The linked patient record could not be found.", false);
+                  }}>Open patient profile</button>
+                  <button type="button" style={PRIMARY_BUTTON} onClick={() => void recordReturnVisit(visit)}>
+                    <FilePlus2 size={15} /> Record return visit
+                  </button>
+                  {visit.followUpStatus === "Scheduled" && overdue && (
+                    <button type="button" style={{ ...SECONDARY_BUTTON, color: "#b91c1c" }} onClick={() => void markFollowUpMissed(visit)}>
+                      Mark missed
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {section === "staff" && canManageStaff && (
+        <div style={{ display: "grid", gap: "14px" }}>
+          <form onSubmit={createStaff} style={{ ...PANEL, display: "grid", gap: "12px", maxWidth: "680px" }}>
+            <div>
+              <strong>Create receptionist account</strong>
+              <p style={{ margin: "5px 0 0", color: "#64748b", fontSize: "13px" }}>
+                The receptionist receives a secure password setup email and can access appointments and patient records only.
+              </p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "10px" }}>
+              <label style={{ display: "grid", gap: "5px", color: "#334155", fontSize: "13px" }}>
+                <span>Name</span>
+                <input style={INPUT} maxLength={100} required value={staffName} onChange={(event) => setStaffName(event.target.value)} />
+              </label>
+              <label style={{ display: "grid", gap: "5px", color: "#334155", fontSize: "13px" }}>
+                <span>Email</span>
+                <input style={INPUT} type="email" required value={staffEmail} onChange={(event) => setStaffEmail(event.target.value)} />
+              </label>
+            </div>
+            <button type="submit" disabled={staffLoading} style={{ ...PRIMARY_BUTTON, justifySelf: "start" }}>
+              <UserPlus size={15} /> {staffLoading ? "Creating…" : "Create receptionist"}
+            </button>
+          </form>
+          <div style={{ display: "grid", gap: "8px" }}>
+            <h3 style={{ margin: "4px 0 0", color: "#0f172a" }}>Receptionist accounts</h3>
+            {staffLoading ? (
+              <div style={{ ...PANEL, color: "#64748b" }}>Loading staff…</div>
+            ) : staff.length === 0 ? (
+              <div style={{ ...PANEL, color: "#64748b" }}>No receptionist accounts yet.</div>
+            ) : staff.map((member) => (
+              <article key={member.id} style={{ ...PANEL, display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                <div>
+                  <strong>{member.name}</strong>
+                  <div style={{ marginTop: "3px", color: "#64748b", fontSize: "13px" }}>{member.email} · {member.active ? "Active" : "Access disabled"}</div>
+                </div>
+                <div style={{ display: "flex", gap: "7px", flexWrap: "wrap" }}>
+                  <button type="button" style={SECONDARY_BUTTON} onClick={() => void sendResetEmail(member.email)}>
+                    Send password setup email
+                  </button>
+                  <button type="button" disabled={staffLoading} style={{
+                    ...SECONDARY_BUTTON,
+                    color: member.active ? "#b91c1c" : "#166534",
+                  }} onClick={() => void toggleStaff(member)}>
+                    {member.active ? "Disable access" : "Enable access"}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

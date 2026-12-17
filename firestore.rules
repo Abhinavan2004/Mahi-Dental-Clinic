@@ -31,5 +31,26 @@ service cloud.firestore {
       allow read: if isSignedIn() && request.auth.uid == adminId;
       allow write: if false;
     }
+
+    // Patient data is accessed only through authenticated server handlers.
+    match /patients/{patientId} {
+      allow read, write: if false;
+    }
+
+    match /visits/{visitId} {
+      allow read, write: if false;
+    }
+
+    match /patientPhones/{phoneNumber} {
+      allow read, write: if false;
+    }
+
+    match /counters/{counterId} {
+      allow read, write: if false;
+    }
+
+    match /staff/{staffId} {
+      allow read, write: if false;
+    }
   }
 }

@@ -56,6 +56,7 @@ const routes: Record<string, string> = {
 import { Navbar } from "./studio/Navbar";
 import { CORE_TREATMENTS } from "@/lib/coreTreatments";
 import { Footer } from "./studio/Footer";
+import TreatmentCarousel from "./TreatmentCarousel";
 export default function Studio() {
   const [route, setRoute] = useState(""),
     [filter, setFilter] = useState(""),
@@ -139,55 +140,10 @@ export default function Studio() {
       <Navbar route={route} go={go} />
       <main>
         <Hero go={go} />
-        <section id="treatments" className="treatment-section">
-          <div className="wrap">
-            <div className="section-head">
-              <div>
-                <div className="eyebrow lavender">
-                  <Layers3 size={16} /> TREATMENT LIBRARY
-                </div>
-                <h2>
-                  3D Treatment Theatre<span>.</span>
-                </h2>
-              </div>
-              <a className="btn pale" href="/treatments">
-                <Grid2X2 size={16} />
-                View all treatments
-              </a>
-            </div>
-            <div className="treatment-cards">
-              {CORE_TREATMENTS.slice(0, 4).map((item) => (
-                <button
-                  className="treatment-card"
-                  key={item.title}
-                  onClick={() =>
-                    go("procedure/" + (item.procedureId || "checkup"))
-                  }
-                >
-                  <div className="card-image">
-                    <img
-                      src={item.image || "/art/general-dentistry.png"}
-                      alt={item.title}
-                      loading="lazy"
-                    />
-                    <span>
-                      <Box size={12} /> 3D GUIDE
-                    </span>
-                  </div>
-                  <div className="card-info">
-                    <div>
-                      <small>{item.category}</small>
-                      <h3>{item.title}</h3>
-                    </div>
-                    <i>
-                      <Play size={14} fill="currentColor" />
-                    </i>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
+        <TreatmentCarousel
+          items={CORE_TREATMENTS}
+          onSelect={(procedureId) => go(`procedure/${procedureId}`)}
+        />
         <section className="studios wrap">
           <div className="section-head">
             <div>
@@ -230,6 +186,59 @@ export default function Studio() {
                 </button>
               );
             })}
+          </div>
+        </section>
+        <section
+          id="treatment-theatre"
+          className="treatment-section"
+          aria-labelledby="treatment-theatre-title"
+        >
+          <div className="wrap">
+            <div className="section-head">
+              <div>
+                <div className="eyebrow lavender">
+                  <Layers3 size={16} /> TREATMENT LIBRARY
+                </div>
+                <h2 id="treatment-theatre-title">
+                  3D Treatment Theatre<span>.</span>
+                </h2>
+              </div>
+              <a className="btn pale" href="/treatments">
+                <Grid2X2 size={16} />
+                View all treatments
+              </a>
+            </div>
+            <div className="treatment-cards">
+              {CORE_TREATMENTS.slice(0, 4).map((item) => (
+                <button
+                  className="treatment-card"
+                  key={item.title}
+                  onClick={() =>
+                    go("procedure/" + (item.procedureId || "checkup"))
+                  }
+                >
+                  <div className="card-image">
+                    <img
+                      src={item.image || "/art/general-dentistry.png"}
+                      alt={item.title}
+                      loading="lazy"
+                    />
+                    <span>
+                      <Box size={12} /> 3D GUIDE
+                    </span>
+                  </div>
+                  <div className="card-info">
+                    <div>
+                      <small>{item.category}</small>
+                      <h3>{item.title}</h3>
+                    </div>
+                    <i>
+                      <Play size={14} fill="currentColor" />
+                    </i>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       </main>

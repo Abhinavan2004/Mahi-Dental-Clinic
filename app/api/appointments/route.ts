@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { getAdminDb, verifyAdminRequest } from "@/lib/firebase/admin";
+import { getAdminDb, verifyClinicStaffRequest } from "@/lib/firebase/admin";
 import { isValidAppointmentDateTime } from "@/lib/clinicInfo";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
@@ -8,8 +8,8 @@ const NO_STORE = { "Cache-Control": "no-store" };
 const VALID_STATUSES = ["Pending", "Confirmed", "Completed", "Cancelled"] as const;
 
 export async function GET(req: NextRequest) {
-  const admin = await verifyAdminRequest(req);
-  if (!admin) {
+  const staff = await verifyClinicStaffRequest(req);
+  if (!staff) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
   }
 
@@ -103,8 +103,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const admin = await verifyAdminRequest(req);
-  if (!admin) {
+  const staff = await verifyClinicStaffRequest(req);
+  if (!staff) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE });
   }
 
@@ -124,6 +124,11 @@ export async function PATCH(req: NextRequest) {
   try {
     await getAdminDb().collection("appointments").doc(id).update({
       status,
+      updatedBy: {
+        uid: staff.user.uid,
+        role: staff.role,
+        name: staff.user.name || staff.user.email || staff.user.uid,
+      },
       updatedAt: FieldValue.serverTimestamp(),
     });
     return NextResponse.json({ id, status }, { headers: NO_STORE });
