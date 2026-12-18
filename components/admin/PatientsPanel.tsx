@@ -69,7 +69,10 @@ type PatientFormValues = {
   fullName: string;
   mobileNumber: string;
   dateOfBirth: string;
+  age: string;
   gender: string;
+  bloodGroup: string;
+  medicalAlerts: string;
   address: string;
 };
 
@@ -79,7 +82,10 @@ const EMPTY_FORM: PatientFormValues = {
   fullName: "",
   mobileNumber: "",
   dateOfBirth: "",
+  age: "",
   gender: "",
+  bloodGroup: "",
+  medicalAlerts: "",
   address: "",
 };
 
@@ -203,7 +209,14 @@ function PatientForm({
 
   return (
     <form onSubmit={onSubmit} style={{ ...PANEL, display: "grid", gap: "14px" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: "16px",
+          alignItems: "start",
+        }}
+      >
         {field("fullName", "Full name", { required: true, maxLength: 100 })}
         <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
           <span>Mobile number *</span>
@@ -224,23 +237,43 @@ function PatientForm({
           />
           <small style={{ color: "#64748b" }}>Enter 10 digits, without +91.</small>
         </label>
+        {field("age", "Age", { required: true, type: "number", maxLength: 3 })}
         {field("dateOfBirth", "Date of birth (optional)", {
           type: "date",
         })}
         <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
-          <span>Gender (optional)</span>
+          <span>Gender *</span>
           <select
             style={INPUT}
+            required
             value={values.gender}
             onChange={(event) => onChange({ ...values, gender: event.target.value })}
           >
-            <option value="">Not specified</option>
+            <option value="">Select gender</option>
             <option>Female</option>
             <option>Male</option>
             <option>Other</option>
             <option>Prefer not to say</option>
           </select>
         </label>
+        <label style={{ display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
+          <span>Blood group (optional)</span>
+          <select
+            style={INPUT}
+            value={values.bloodGroup}
+            onChange={(event) => onChange({ ...values, bloodGroup: event.target.value })}
+          >
+            <option value="">Select</option>
+            {["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].map((bg) => (
+              <option key={bg} value={bg}>
+                {bg}
+              </option>
+            ))}
+          </select>
+        </label>
+        {field("medicalAlerts", "Allergies / Medical Alerts (optional)", {
+          maxLength: 200,
+        })}
         <label style={{ gridColumn: "1 / -1", display: "grid", gap: "6px", color: "#334155", fontSize: "13px" }}>
           <span>Address (optional)</span>
           <textarea
@@ -804,7 +837,10 @@ export function PatientsPanel({
       fullName: patient.fullName || "",
       mobileNumber: patient.mobileNumber || "",
       dateOfBirth: patient.dateOfBirth || "",
+      age: "",
       gender: patient.gender || "",
+      bloodGroup: "",
+      medicalAlerts: "",
       address: patient.address || "",
     });
     setEditingPatient(true);
@@ -938,7 +974,18 @@ export function PatientsPanel({
                     </a>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "10px", color: "#475569", fontSize: "13px" }}>
-                    <div><strong>Date of birth:</strong> {selectedPatient.dateOfBirth || "Not provided"}</div>
+                    <div>
+                      <strong>Date of birth / Age:</strong>{" "}
+                      {selectedPatient.dateOfBirth
+                        ? `${selectedPatient.dateOfBirth} (${Math.max(
+                            0,
+                            Math.floor(
+                              (Date.now() - new Date(selectedPatient.dateOfBirth).getTime()) /
+                                31557600000,
+                            ),
+                          )} yrs)`
+                        : "Not provided"}
+                    </div>
                     <div><strong>Gender:</strong> {selectedPatient.gender || "Not provided"}</div>
                     <div><strong>Address:</strong> {selectedPatient.address || "Not provided"}</div>
                   </div>
@@ -1084,35 +1131,85 @@ export function PatientsPanel({
             ) : patients.length === 0 ? (
               <div style={{ ...PANEL, color: "#64748b" }}>No patient records found.</div>
             ) : (
-              <div style={{ display: "grid", gap: "8px" }}>
-                {patients.map((patient) => (
-                  <button
-                    key={patient.id}
-                    type="button"
-                    onClick={() => void openPatient(patient)}
-                    style={{
-                      ...PANEL,
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: "12px",
-                      textAlign: "left",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <span>
-                      <strong style={{ display: "block", color: "#0f172a" }}>{patient.fullName}</strong>
-                      <span style={{ display: "block", marginTop: "4px", color: "#64748b", fontSize: "13px" }}>
-                        {patient.patientCode} · +91 {patient.mobileNumber}
-                      </span>
-                    </span>
-                    {appointment && (
-                      <span style={{ ...PRIMARY_BUTTON, flexShrink: 0 }}>
-                        <Check size={14} /> Select patient
-                      </span>
-                    )}
-                  </button>
-                ))}
+              <div
+                style={{
+                  maxHeight: "440px",
+                  overflow: "auto",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: "8px",
+                  backgroundColor: "#ffffff",
+                }}
+              >
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
+                  <thead>
+                    <tr
+                      style={{
+                        position: "sticky",
+                        top: 0,
+                        zIndex: 2,
+                        backgroundColor: "#5b46d9",
+                        color: "#ffffff",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      <th style={{ padding: "9px 10px", border: "1px solid #4c38c2", width: "40px", textAlign: "center" }}>#</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Patient ID</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Full Name</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Mobile</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Gender</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>DOB</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {patients.map((patient, idx) => (
+                      <tr
+                        key={patient.id}
+                        style={{ backgroundColor: "#ffffff" }}
+                      >
+                        <td style={{ padding: "8px 10px", border: "1px solid #cbd5e1", textAlign: "center", color: "#64748b", fontWeight: 600 }}>
+                          {idx + 1}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", fontWeight: 600, color: "#5b46d9", whiteSpace: "nowrap" }}>
+                          {patient.patientCode}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", fontWeight: 600, color: "#0f172a" }}>
+                          {patient.fullName}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#334155", whiteSpace: "nowrap" }}>
+                          +91 {patient.mobileNumber}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#334155" }}>
+                          {patient.gender || "—"}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#334155", whiteSpace: "nowrap" }}>
+                          {patient.dateOfBirth || "—"}
+                        </td>
+                        <td style={{ padding: "6px 10px", border: "1px solid #cbd5e1" }}>
+                          <button
+                            type="button"
+                            onClick={() => void openPatient(patient)}
+                            style={{
+                              ...(appointment ? PRIMARY_BUTTON : SECONDARY_BUTTON),
+                              padding: "5px 10px",
+                              fontSize: "12px",
+                              borderRadius: "6px",
+                            }}
+                          >
+                            {appointment ? (
+                              <>
+                                <Check size={12} /> Select
+                              </>
+                            ) : (
+                              "Open"
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

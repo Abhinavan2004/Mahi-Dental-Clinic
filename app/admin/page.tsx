@@ -758,16 +758,16 @@ export default function AdminPage() {
             {(
               role === "receptionist"
                 ? ([
-                    ["Appointments", CalendarDays],
-                    ["Patients", UsersRound],
-                  ] as const)
+                  ["Appointments", CalendarDays],
+                  ["Patients", UsersRound],
+                ] as const)
                 : ([
-                    ["Appointments", CalendarDays],
-                    ["Patients", UsersRound],
-                    ["Gallery", ImageIcon],
-                    ["Doctor Profile", UserRound],
-                    ["Clinic Settings", Settings],
-                  ] as const)
+                  ["Appointments", CalendarDays],
+                  ["Patients", UsersRound],
+                  ["Gallery", ImageIcon],
+                  ["Doctor Profile", UserRound],
+                  ["Clinic Settings", Settings],
+                ] as const)
             ).map(([t, Icon]) => {
               const active = tab === t;
               return (
@@ -978,130 +978,159 @@ export default function AdminPage() {
             ) : visible.length === 0 ? (
               <p style={{ color: "#64748b", margin: 0 }}>No appointments found.</p>
             ) : (
-              <div className="admin-requests-list" style={{ display: "grid", gap: "10px" }}>
-                {visible.map((a) => (
-                  <div
-                    key={a.id}
-                    style={{
-                      padding: "14px 16px",
-                      borderRadius: "12px",
-                      border: "1px solid #e2e8f0",
-                      backgroundColor: "#f8fafc",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      gap: "12px",
-                    }}
-                  >
-                    <div style={{ display: "grid", gap: "4px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                        <strong style={{ color: "#0f172a", fontSize: "15px" }}>{a.patientName}</strong>
-                        <span style={{ color: "#64748b", fontSize: "13px" }}>· {a.whatsappNumber}</span>
-                        <span
-                          style={{
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            padding: "2px 8px",
-                            borderRadius: "9999px",
-                            backgroundColor: "#e2e8f0",
-                            color: "#0f172a",
-                          }}
-                        >
-                          {a.status}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: "13px", color: "#334155" }}>
-                        <strong>Service:</strong> {a.serviceName} &nbsp;·&nbsp;{" "}
-                        <strong>Date:</strong> {a.preferredDate} &nbsp;·&nbsp;{" "}
-                        <strong>Time:</strong> {a.preferredTime}
-                      </div>
-                      <div style={{ fontSize: "13px", color: "#475569" }}>
-                        <strong>Enquiry Note:</strong> {a.message ? a.message : "—"}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                      {a.status !== "Cancelled" &&
-                        a.status !== "Completed" &&
-                        !a.visitId && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCheckInAppointment(a);
-                            setTab("Patients");
-                          }}
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "5px",
-                            padding: "7px 12px",
-                            borderRadius: "8px",
-                            border: 0,
-                            backgroundColor: "#5b46d9",
-                            color: "#ffffff",
-                            fontSize: "13px",
-                            fontWeight: 600,
-                            cursor: "pointer",
-                          }}
-                        >
-                          <UsersRound size={14} />
-                          Check in
-                        </button>
-                      )}
-                      <a
-                        href={buildTelUrl(a.whatsappNumber)}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "5px",
-                          padding: "7px 12px",
-                          borderRadius: "8px",
-                          border: "1px solid #cbd5e1",
-                          backgroundColor: "#ffffff",
-                          color: "#0f172a",
-                          fontSize: "13px",
-                          textDecoration: "none",
-                        }}
+              <div
+                className="admin-requests-list"
+                style={{
+                  maxHeight: "440px",
+                  overflow: "auto",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: "8px",
+                  backgroundColor: "#ffffff",
+                }}
+              >
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
+                  <thead>
+                    <tr
+                      style={{
+                        position: "sticky",
+                        top: 0,
+                        zIndex: 2,
+                        backgroundColor: "#5b46d9",
+                        color: "#ffffff",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      <th style={{ padding: "9px 10px", border: "1px solid #4c38c2", width: "40px", textAlign: "center" }}>#</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Patient Name</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>WhatsApp</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Service</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Date</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Time</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Enquiry Note</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Status</th>
+                      <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((a, idx) => (
+                      <tr
+                        key={a.id}
+                        style={{ backgroundColor: "#ffffff" }}
                       >
-                        <Phone size={14} />
-                        Call
-                      </a>
-                      <a
-                        href={`https://wa.me/${a.whatsappNumber.replace(/\D/g, "")}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "5px",
-                          padding: "7px 12px",
-                          borderRadius: "8px",
-                          backgroundColor: "#25D366",
-                          color: "#ffffff",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                          textDecoration: "none",
-                        }}
-                      >
-                        <WhatsAppIcon size={14} />
-                        WhatsApp
-                      </a>
-                      <select
-                        style={{ ...LIGHT_INPUT, width: "auto", backgroundColor: "#ffffff" }}
-                        value={a.status}
-                        onChange={(e) =>
-                          updateStatus(a.id, e.target.value as Appointment["status"])
-                        }
-                      >
-                        {STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                ))}
+                        <td style={{ padding: "8px 10px", border: "1px solid #cbd5e1", textAlign: "center", color: "#64748b", fontWeight: 600 }}>
+                          {idx + 1}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", fontWeight: 600, color: "#0f172a" }}>
+                          {a.patientName}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#334155" }}>
+                          {a.whatsappNumber}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#334155" }}>
+                          {a.serviceName}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#334155", whiteSpace: "nowrap" }}>
+                          {a.preferredDate}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#334155", whiteSpace: "nowrap" }}>
+                          {a.preferredTime}
+                        </td>
+                        <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#475569" }}>
+                          {a.message ? a.message : "—"}
+                        </td>
+                        <td style={{ padding: "6px 10px", border: "1px solid #cbd5e1" }}>
+                          <select
+                            style={{
+                              ...LIGHT_INPUT,
+                              width: "auto",
+                              padding: "5px 10px",
+                              fontSize: "12px",
+                              fontWeight: 600,
+                              borderRadius: "9999px",
+                              backgroundColor:
+                                a.status === "Completed"
+                                  ? "#dcfce7"
+                                  : a.status === "Confirmed"
+                                    ? "#cffafe"
+                                    : a.status === "Cancelled"
+                                      ? "#fee2e2"
+                                      : "#eeecfb",
+                              color:
+                                a.status === "Completed"
+                                  ? "#166534"
+                                  : a.status === "Confirmed"
+                                    ? "#0e7490"
+                                    : a.status === "Cancelled"
+                                      ? "#991b1b"
+                                      : "#5b46d9",
+                            }}
+                            value={a.status}
+                            onChange={(e) =>
+                              updateStatus(a.id, e.target.value as Appointment["status"])
+                            }
+                          >
+                            {STATUSES.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td style={{ padding: "6px 10px", border: "1px solid #cbd5e1" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "nowrap" }}>
+                            {a.status !== "Cancelled" &&
+                              a.status !== "Completed" &&
+                              !a.visitId && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCheckInAppointment(a);
+                                    setTab("Patients");
+                                  }}
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "4px",
+                                    padding: "5px 10px",
+                                    borderRadius: "6px",
+                                    border: 0,
+                                    backgroundColor: "#5b46d9",
+                                    color: "#ffffff",
+                                    fontSize: "12px",
+                                    fontWeight: 600,
+                                    cursor: "pointer",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  <UsersRound size={12} />
+                                  Check in
+                                </button>
+                              )}
+                            <a
+                              href={buildTelUrl(a.whatsappNumber)}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                padding: "5px 10px",
+                                borderRadius: "6px",
+                                border: "1px solid #cbd5e1",
+                                backgroundColor: "#ffffff",
+                                color: "#0f172a",
+                                fontSize: "12px",
+                                textDecoration: "none",
+                              }}
+                            >
+                              <Phone size={12} />
+                              Call
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
@@ -1112,8 +1141,8 @@ export default function AdminPage() {
             <h2 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#0f172a" }}>
               Hospital Gallery
             </h2>
-            <form onSubmit={addGalleryImage} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "560px" }}>
-              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+            <form onSubmit={addGalleryImage} className="form-grid" style={{ ...CARD_STYLE, maxWidth: "720px" }}>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
                 <span>Title</span>
                 <input
                   style={LIGHT_INPUT}
@@ -1123,7 +1152,7 @@ export default function AdminPage() {
                   required
                 />
               </label>
-              <label className="span2" style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
+              <label style={{ display: "grid", gap: "6px", fontSize: "13px", color: "#334155" }}>
                 <span>Image (JPEG/PNG/WebP, max 5 MB)</span>
                 <input
                   style={LIGHT_INPUT}
@@ -1238,7 +1267,7 @@ export default function AdminPage() {
               )}
               <div style={{ display: "grid", gap: "8px", fontSize: "14px", color: "#334155" }}>
                 <div><strong>Doctor&apos;s specialty:</strong> {doctorSpecialty}</div>
-                <div><strong>Established:</strong> {establishedYear || "Year to be added"}</div>
+                <div><strong>Established:</strong> {establishedYear || "2010"}</div>
                 <div><strong>Location:</strong> {clinicLocation}</div>
               </div>
               <div style={{ fontSize: "14px", color: "#475569", lineHeight: 1.6 }}>
@@ -1294,7 +1323,7 @@ export default function AdminPage() {
                 <span>Established</span>
                 <input
                   style={LIGHT_INPUT}
-                  placeholder="Year to be added"
+                  placeholder="2010"
                   value={establishedYear}
                   onChange={(e) => setEstablishedYear(e.target.value)}
                 />

@@ -116,7 +116,7 @@ export default function About() {
         <div className="about-facts">
           <article>
             <span>Established</span>
-            <strong>Year to be added</strong>
+            <strong>2010</strong>
           </article>
           <article>
             <span>Location</span>
