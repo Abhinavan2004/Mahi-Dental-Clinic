@@ -54,6 +54,7 @@ const routes: Record<string, string> = {
   about: "About Mahi Dental Care",
 };
 import { Navbar } from "./studio/Navbar";
+import { WhatsAppFloat } from "./studio/WhatsAppFloat";
 import { CORE_TREATMENTS } from "@/lib/coreTreatments";
 import { Footer } from "./studio/Footer";
 import TreatmentCarousel from "./TreatmentCarousel";
@@ -138,6 +139,7 @@ export default function Studio() {
         Skip to treatments
       </a>
       <Navbar route={route} go={go} />
+      <WhatsAppFloat />
       <main>
         <Hero go={go} />
         <TreatmentCarousel
@@ -283,8 +285,8 @@ export default function Studio() {
             <Quote size={30} aria-hidden="true" />
             <span className="doctor-spotlight-label">A NOTE FROM THE DOCTOR</span>
             <p>
-              “Replace with the doctor’s approved 3–4 line message about care,
-              trust, and confident smiles.”
+              “Every smile deserves gentle, honest care — we take the time to listen,
+              explain, and help you feel at ease.”
             </p>
             <cite>{CLINIC_INFO.doctor.name}</cite>
           </blockquote>

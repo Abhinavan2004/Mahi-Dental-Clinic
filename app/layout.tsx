@@ -5,9 +5,20 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mahidentalcare.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Mahi Dental Care | Multi-Speciality Dental Hospital, Pileru",
+  title: "Mahi Dental Care | Best Dental Hospital & Dentist in Pileru",
   description:
-    "Mahi Dental Care in Pileru, Andhra Pradesh — Dr. Jarugumalli Mahendra (BDS, RIMS, Implantologist). Explore our 3D dental atlas, treatments, and request appointments online.",
+    "Mahi Dental Care in Pileru, Andhra Pradesh — Dr. Jarugumalli Mahendra (BDS, RIMS, Implantologist). Root canal treatment, dental implants, teeth whitening, braces & orthodontics in Pileru.",
+  keywords: [
+    "Dentist in Pileru",
+    "Dental clinic in Pileru",
+    "Best dental hospital in Pileru",
+    "Dr. Jarugumalli Mahendra",
+    "Implantologist in Pileru",
+    "Root canal treatment Pileru",
+    "Dental implants Pileru",
+    "Teeth whitening Pileru",
+    "Braces & orthodontics Pileru",
+  ],
   alternates: {
     canonical: "/",
   },
@@ -40,6 +51,16 @@ const localBusinessSchema = {
   name: "Mahi Dental Care",
   url: siteUrl,
   telephone: "+91-81213-29450",
+  founder: {
+    "@type": "Person",
+    name: "Dr. Jarugumalli Mahendra",
+    jobTitle: "Implantologist",
+  },
+  areaServed: {
+    "@type": "City",
+    name: "Pileru, Andhra Pradesh",
+  },
+  medicalSpecialty: "Dentistry",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Reddy Colony, opposite Bus Stand, LBS Road",

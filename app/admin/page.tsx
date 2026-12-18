@@ -130,7 +130,9 @@ export default function AdminPage() {
   const [doctorSpecialty, setDoctorSpecialty] = useState("Implantologist");
   const [establishedYear, setEstablishedYear] = useState("");
   const [clinicLocation, setClinicLocation] = useState("Pileru, Andhra Pradesh");
-  const [doctorBio, setDoctorBio] = useState("");
+  const [doctorBio, setDoctorBio] = useState(
+    "Every smile deserves gentle, honest care — we take the time to listen, explain, and help you feel at ease.",
+  );
   const [doctorPhotoUrl, setDoctorPhotoUrl] = useState("");
   const [doctorPhotoFile, setDoctorPhotoFile] = useState<File | null>(null);
   const [clinicPhone1, setClinicPhone1] = useState("+91 81213 29450");
@@ -838,9 +840,10 @@ export default function AdminPage() {
         <div
           style={{
             ...CARD_STYLE,
+            padding: "12px 18px",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-            gap: "16px",
+            gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+            gap: "12px",
           }}
         >
           {[
@@ -851,8 +854,8 @@ export default function AdminPage() {
             ["Cancelled", counts.cancelled, "#64748b"],
           ].map(([label, val, color]) => (
             <div key={String(label)}>
-              <div style={{ fontSize: "13px", color: "#64748b" }}>{label}</div>
-              <div style={{ fontSize: "26px", fontWeight: 700, color: String(color), marginTop: "4px" }}>
+              <div style={{ fontSize: "12px", color: "#64748b" }}>{label}</div>
+              <div style={{ fontSize: "20px", fontWeight: 700, color: String(color), marginTop: "2px" }}>
                 {val}
               </div>
             </div>
@@ -981,7 +984,7 @@ export default function AdminPage() {
               <div
                 className="admin-requests-list"
                 style={{
-                  maxHeight: "440px",
+                  maxHeight: "340px",
                   overflow: "auto",
                   border: "1px solid #cbd5e1",
                   borderRadius: "8px",
@@ -1001,7 +1004,7 @@ export default function AdminPage() {
                         fontWeight: 700,
                       }}
                     >
-                      <th style={{ padding: "9px 10px", border: "1px solid #4c38c2", width: "40px", textAlign: "center" }}>#</th>
+                      <th style={{ padding: "9px 10px", border: "1px solid #4c38c2", width: "52px", textAlign: "center" }}>S.No</th>
                       <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Patient Name</th>
                       <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>WhatsApp</th>
                       <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Service</th>

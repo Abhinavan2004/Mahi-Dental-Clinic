@@ -119,6 +119,10 @@ export default function About() {
             <strong>2010</strong>
           </article>
           <article>
+            <span>Experience</span>
+            <strong>10+ Years</strong>
+          </article>
+          <article>
             <span>Location</span>
             <strong>
               <MapPin size={15} />
@@ -163,23 +167,11 @@ export default function About() {
           </article>
           <blockquote className="about-quote">
             <Quote size={25} aria-hidden="true" />
-            {doctorBio ? (
-              <>
-                <p>{doctorBio}</p>
-                <cite>{CLINIC_INFO.doctor.name}</cite>
-              </>
-            ) : (
-              <>
-                <span className="about-placeholder-label">
-                  Doctor&apos;s quote placeholder
-                </span>
-                <p>
-                  “Lorem ipsum dolor sit amet, consectetur adipiscing elit. Replace
-                  this sample with an approved statement from the doctor.”
-                </p>
-                <cite>Placeholder — not an actual statement</cite>
-              </>
-            )}
+            <p>
+              {doctorBio ||
+                "Every smile deserves gentle, honest care — we take the time to listen, explain, and help you feel at ease."}
+            </p>
+            <cite>{CLINIC_INFO.doctor.name}</cite>
           </blockquote>
         </div>
       </section>

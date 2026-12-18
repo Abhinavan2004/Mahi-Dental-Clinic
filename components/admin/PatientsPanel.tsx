@@ -495,6 +495,7 @@ export function PatientsPanel({
   const [followUpFilter, setFollowUpFilter] = useState<"Today" | "Upcoming" | "Overdue / Missed" | "All">("Today");
   const [patientForm, setPatientForm] = useState<PatientFormValues>(EMPTY_FORM);
   const [editingPatient, setEditingPatient] = useState(false);
+  const [showVisitEditors, setShowVisitEditors] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1046,18 +1047,64 @@ export function PatientsPanel({
                 )}
 
                 <div style={{ display: "grid", gap: "10px" }}>
-                  <h3 style={{ margin: "4px 0 0", color: "#0f172a" }}>Visit history ({visits.length})</h3>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
+                    <h3 style={{ margin: "4px 0 0", color: "#0f172a" }}>Visit history ({visits.length})</h3>
+                    {visits.length > 0 && (
+                      <button
+                        type="button"
+                        style={SECONDARY_BUTTON}
+                        onClick={() => setShowVisitEditors((v) => !v)}
+                      >
+                        {showVisitEditors ? "Hide editors" : "Update status / follow-up"}
+                      </button>
+                    )}
+                  </div>
                   {visits.length === 0 ? (
                     <div style={{ ...PANEL, color: "#64748b" }}>No visits recorded for this patient yet.</div>
-                  ) : visits.map((visit) => (
-                    <VisitCard
-                      key={visit.id}
-                      visit={visit}
-                      user={user}
-                      onUpdated={() => void openPatient(selectedPatient)}
-                      notify={inform}
-                    />
-                  ))}
+                  ) : (
+                    <>
+                      <div style={{ overflowX: "auto", border: "1px solid #cbd5e1", borderRadius: "8px", backgroundColor: "#ffffff" }}>
+                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
+                          <thead>
+                            <tr style={{ backgroundColor: "#5b46d9", color: "#ffffff", fontSize: "12px", fontWeight: 700 }}>
+                              <th style={{ padding: "8px 10px", border: "1px solid #4c38c2", width: "52px", textAlign: "center" }}>S.No</th>
+                              <th style={{ padding: "8px 12px", border: "1px solid #4c38c2" }}>Date</th>
+                              <th style={{ padding: "8px 12px", border: "1px solid #4c38c2" }}>Type</th>
+                              <th style={{ padding: "8px 12px", border: "1px solid #4c38c2" }}>Treatment</th>
+                              <th style={{ padding: "8px 12px", border: "1px solid #4c38c2" }}>Note</th>
+                              <th style={{ padding: "8px 12px", border: "1px solid #4c38c2" }}>Visit Status</th>
+                              <th style={{ padding: "8px 12px", border: "1px solid #4c38c2" }}>Follow-up</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {visits.map((v, idx) => (
+                              <tr key={v.id} style={{ backgroundColor: "#ffffff" }}>
+                                <td style={{ padding: "8px 10px", border: "1px solid #cbd5e1", textAlign: "center", color: "#64748b", fontWeight: 600 }}>{idx + 1}</td>
+                                <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", whiteSpace: "nowrap" }}>{new Date(v.visitDate).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
+                                <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1" }}>{v.visitType}</td>
+                                <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", fontWeight: 600 }}>{v.treatment}</td>
+                                <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", color: "#475569" }}>{v.visitNotes || "—"}</td>
+                                <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1", fontWeight: 600 }}>{v.visitStatus}</td>
+                                <td style={{ padding: "8px 12px", border: "1px solid #cbd5e1" }}>
+                                  {v.followUpRequired ? `${v.followUpStatus || "Scheduled"}${v.nextVisitDate ? ` (${v.nextVisitDate})` : ""}` : "Not required"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {showVisitEditors &&
+                        visits.map((visit) => (
+                          <VisitCard
+                            key={visit.id}
+                            visit={visit}
+                            user={user}
+                            onUpdated={() => void openPatient(selectedPatient)}
+                            notify={inform}
+                          />
+                        ))}
+                    </>
+                  )}
                 </div>
               </>
             )}
@@ -1133,7 +1180,7 @@ export function PatientsPanel({
             ) : (
               <div
                 style={{
-                  maxHeight: "440px",
+                  maxHeight: "340px",
                   overflow: "auto",
                   border: "1px solid #cbd5e1",
                   borderRadius: "8px",
@@ -1153,7 +1200,7 @@ export function PatientsPanel({
                         fontWeight: 700,
                       }}
                     >
-                      <th style={{ padding: "9px 10px", border: "1px solid #4c38c2", width: "40px", textAlign: "center" }}>#</th>
+                      <th style={{ padding: "9px 10px", border: "1px solid #4c38c2", width: "52px", textAlign: "center" }}>S.No</th>
                       <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Patient ID</th>
                       <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Full Name</th>
                       <th style={{ padding: "9px 12px", border: "1px solid #4c38c2" }}>Mobile</th>
@@ -1226,7 +1273,7 @@ export function PatientsPanel({
               </div>
             </div>
             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              {(["Today", "Upcoming", "Overdue / Missed", "All"] as const).map((filter) => (
+              {(["All", "Today", "Upcoming", "Overdue / Missed"] as const).map((filter) => (
                 <button key={filter} type="button" onClick={() => setFollowUpFilter(filter)} style={{
                   ...((followUpFilter === filter) ? PRIMARY_BUTTON : SECONDARY_BUTTON),
                   borderRadius: "999px",
